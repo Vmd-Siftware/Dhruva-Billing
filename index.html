@@ -266,8 +266,8 @@
       display: flex; gap: 6px; background: #ffffff; padding: 8px 10px;
       border: 1px solid #cbd5e1; border-radius: 7px; margin-bottom: 7px; flex-wrap: wrap; align-items: flex-end;
     }
-    .field-group { display: flex; flex-direction: column; gap: 2px; position: relative; width: 100%; }
-    .field-group label { font-size: 10px; font-weight: 700; color: #334155; text-transform: uppercase; }
+    .field-group { display: flex; flex-direction: column; gap: 2px; position: relative; width: 100%; min-width: 0; }
+    .field-group label { font-size: 10px; font-weight: 700; color: #334155; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     input, select, textarea {
       padding: 4px 7px; border: 1px solid #94a3b8; border-radius: 4px; font-size: 12px; outline: none; background: #ffffff; width: 100%;
@@ -282,26 +282,27 @@
     .btn-sub-act:hover { background: var(--tally-blue); color: #fff; }
 
     .search-popup {
-      position: absolute; top: 100%; left: 0; width: 100%; min-width: 780px; background: #fff;
-      border: 2px solid var(--tally-blue); box-shadow: 0 8px 20px rgba(0,0,0,0.28); z-index: 1500; max-height: 240px; overflow-y: auto; display: none;
+      position: absolute; top: 100%; left: 0; width: 100%; min-width: 820px; background: #fff;
+      border: 2px solid var(--tally-blue); box-shadow: 0 8px 20px rgba(0,0,0,0.28); z-index: 1500; max-height: 260px; overflow-y: auto; display: none;
     }
-    .search-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    .search-table th { background: var(--tally-blue); color: #fff; padding: 5px 6px; text-align: left; }
-    .search-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; cursor: pointer; }
+    .search-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .search-table th { background: var(--tally-blue); color: #fff; padding: 5px 7px; text-align: left; }
+    .search-table td { padding: 5px 7px; border-bottom: 1px solid #e2e8f0; cursor: pointer; }
     .search-table tr.selected { background: #bbf7d0 !important; font-weight: bold; }
 
-    .last-sales-bottom-box { background: #fffbeb; border: 2px solid #b45309; border-radius: 5px; padding: 6px; margin-bottom: 6px; display: none; max-height: 180px; overflow-y: auto; }
-    .last-sales-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
-    .last-sales-table th { background: #78350f; color: #fef08a; padding: 3px 5px; text-align: left; }
-    .last-sales-table td { padding: 3px 5px; border-bottom: 1px solid #fde68a; }
+    .last-sales-bottom-box { background: #fffbeb; border: 2px solid #b45309; border-radius: 6px; padding: 7px 9px; margin-bottom: 7px; display: none; max-height: 195px; overflow-y: auto; }
+    .last-sales-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .last-sales-table th { background: #78350f; color: #fef08a; padding: 4px 6px; text-align: left; }
+    .last-sales-table td { padding: 3.5px 6px; border-bottom: 1px solid #fde68a; }
 
+    /* Spacious Item Search + Qty/Rate/Disc/MRP Speed Bar */
     .marg-speed-bar {
-      background: #dbeafe; border: 1px solid #93c5fd; padding: 6px 8px; border-radius: 6px;
-      display: grid; grid-template-columns: 2fr 80px 65px 45px 45px 70px 70px 50px 55px 75px 55px;
-      gap: 4px; align-items: flex-end; margin-bottom: 6px; position: relative;
+      background: #dbeafe; border: 1px solid #93c5fd; padding: 7px 9px; border-radius: 6px;
+      display: grid; grid-template-columns: minmax(250px, 2.5fr) 82px 72px 62px 52px 76px 64px 72px 76px 82px 62px;
+      gap: 5px; align-items: flex-end; margin-bottom: 7px; position: relative;
     }
 
-    .table-box { border: 1px solid #cbd5e1; background: #fff; border-radius: 7px; overflow-x: auto; min-height: 120px; max-height: 280px; }
+    .table-box { border: 1px solid #cbd5e1; background: #fff; border-radius: 7px; overflow-x: auto; min-height: 120px; max-height: 260px; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11.5px; }
     th { background: #164ea8; color: #fff; padding: 6px 8px; font-size: 11px; white-space: nowrap; }
     td { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; }
@@ -312,7 +313,7 @@
     .btn-grid-del { background: var(--danger); color: #fff; }
 
     .marg-footer { display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 10px; margin-top: 6px; }
-    .hints-box { background: #ecfdf5; border-left: 3px solid var(--marg-green); padding: 6px 8px; font-size: 11px; line-height: 1.4; border-radius: 4px; }
+    .hints-box { background: #ecfdf5; border-left: 3px solid var(--marg-green); padding: 6px 9px; font-size: 11px; line-height: 1.5; border-radius: 4px; }
     .totals-box { background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 8px; border-radius: 6px; }
     .total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
     .total-row input { width: 115px; padding: 3px 5px; text-align: right; font-weight: bold; }
@@ -344,12 +345,12 @@
     .batch-row { display: grid; grid-template-columns: 90px 70px 75px 120px 75px 65px; padding: 5px 6px; border-bottom: 1px solid #e2e8f0; cursor: pointer; align-items: center; font-size: 11px; }
     .batch-row:hover, .batch-row.selected { background: #bbf7d0; font-weight: bold; }
 
-    .f9-modal-card { background: #fff; border: 2px solid #164ea8; border-radius: 8px; width: 850px; max-width: 95%; overflow: hidden; }
-    .f9-modal-head { background: #164ea8; color: #fff; padding: 8px 12px; font-weight: bold; display: flex; justify-content: space-between; }
-    .f9-tabs { display: flex; background: #e2e8f0; border-bottom: 2px solid var(--border); }
-    .f9-tab { padding: 6px 12px; font-size: 11px; font-weight: bold; cursor: pointer; border: none; background: transparent; color: #334155; }
-    .f9-tab.active { background: #fff; color: #164ea8; border-bottom: 2px solid #164ea8; }
-    .f9-content-pane { padding: 10px; max-height: 350px; overflow-y: auto; display: none; }
+    .f9-modal-card { background: #fff; border: 2px solid #164ea8; border-radius: 8px; width: 920px; max-width: 96%; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
+    .f9-modal-head { background: #164ea8; color: #fff; padding: 8px 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+    .f9-tabs { display: flex; background: #e2e8f0; border-bottom: 2px solid var(--border); flex-wrap: wrap; }
+    .f9-tab { padding: 7px 14px; font-size: 11.5px; font-weight: bold; cursor: pointer; border: none; background: transparent; color: #334155; }
+    .f9-tab.active { background: #fff; color: #164ea8; border-bottom: 3px solid #164ea8; }
+    .f9-content-pane { padding: 10px; max-height: 360px; overflow: auto; display: none; }
     .f9-content-pane.active { display: block; }
 
     .master-form-card { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 10px; background: #f8fafc; max-height: 70vh; overflow-y: auto; }
@@ -400,6 +401,9 @@
     .fy-table th, .fy-table td { border:1px solid #dbe3ee; padding:8px; }
     .fy-table th { background:#eff6ff; color:#17345f; }
 
+    @media (max-width: 1280px) {
+      .marg-speed-bar { grid-template-columns: repeat(4, minmax(120px, 1fr)); }
+    }
     @media (max-width: 1150px) {
       .dash-top-cards { grid-template-columns: repeat(2, 1fr); }
       .dash-mid-grid, .dash-bottom-grid { grid-template-columns: 1fr; }
@@ -544,7 +548,7 @@
           <div>
             <h3>Grow Your Business<br>with <span>DHRUVA ERP</span></h3>
             <ul class="promo-check-list">
-              <li>✅ Fast Keyboard Billing (Enter / Esc)</li>
+              <li>✅ Fast Keyboard Billing (Enter / Esc / F9)</li>
               <li>✅ Multi-Sheet GSTR-1 (.xlsx) Export</li>
               <li>✅ Marg Style TB, P&amp;L &amp; Balance Sheet</li>
               <li>✅ Real-Time Google Sheets Sync</li>
@@ -629,31 +633,32 @@
     <div id="screenBilling" style="display: none;" class="purchase-mode">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <span id="billHeading" style="font-size:14px; font-weight:bold; color:var(--marg-green);">📥 PURCHASE VOUCHER (F9)</span>
-        <div style="display:flex; gap:8px; align-items:center;">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="action-btn btn-secondary" style="padding:3px 8px; font-size:11px;" onclick="openF9ItemHistoryModal()">📜 F9 History (Pur/Sale)</button>
           <button type="button" class="action-btn btn-orange" id="btnSaleModify" style="display:none; padding:3px 8px; font-size:11px;" onclick="promptSaleModify()">✏️ Bill Modify</button>
-          <span style="font-size:11px; color:#475569; font-weight:bold;">[Enter] Next | [Esc] Back | [F2] New Master | [End] Discount</span>
+          <span style="font-size:11px; color:#475569; font-weight:bold;">[Enter] Next | [Esc] Back | [F2] Master | [F9] Pur/Sale Detail</span>
         </div>
       </div>
 
       <div class="form-grid">
         <div class="field-group" style="width:110px;"><label>Date</label><input type="date" id="docDate" class="step-nav" data-step="1" onchange="updateInvoiceNumberSequence()"></div>
-        <div class="field-group" style="width:145px;"><label>Financial Year</label><select id="financialYearSelect" class="step-nav" data-step="1.1" onchange="applyFinancialYearSelection()"></select></div>
-        <div class="field-group" id="grpInvNo" style="width: 140px; display: none;"><label>Invoice No *</label><input type="text" id="displayInvNo" class="step-nav" data-step="1.2" style="font-weight:bold; color:var(--tally-blue);"></div>
-        <div class="field-group" id="grpSaleType" style="width: 120px; display: none;"><label>Sale Type</label><select id="docSaleType" class="step-nav" data-step="1.5" onchange="updateInvoiceNumberSequence()"><option value="Retail">Retail (B2C)</option><option value="Wholesale">Wholesale (B2B)</option></select></div>
-        <div class="field-group" style="flex:1; min-width:220px;">
+        <div class="field-group" style="width:135px;"><label>Financial Year</label><select id="financialYearSelect" class="step-nav" data-step="1.1" onchange="applyFinancialYearSelection()"></select></div>
+        <div class="field-group" id="grpInvNo" style="width: 135px; display: none;"><label>Invoice No *</label><input type="text" id="displayInvNo" class="step-nav" data-step="1.2" style="font-weight:bold; color:var(--tally-blue);"></div>
+        <div class="field-group" id="grpSaleType" style="width: 115px; display: none;"><label>Sale Type</label><select id="docSaleType" class="step-nav" data-step="1.5" onchange="updateInvoiceNumberSequence()"><option value="Retail">Retail (B2C)</option><option value="Wholesale">Wholesale (B2B)</option></select></div>
+        <div class="field-group" style="flex:1.4; min-width:230px;">
           <label id="lblParty">Supplier / Vendor Ledger (F2/F3)</label>
-          <input type="text" id="partyName" class="step-nav" data-step="2" placeholder="Type party name or % search..." autocomplete="off">
+          <input type="text" id="partyName" class="step-nav" data-step="2" placeholder="Type party/patient name or % search..." autocomplete="off">
           <div id="partySearchPopup" class="search-popup" style="display: none;">
             <table class="search-table"><thead><tr><th>Party Ledger Name</th><th>Group Category</th><th>Station</th><th>Closing Bal</th></tr></thead><tbody id="partySearchTableBody"></tbody></table>
           </div>
         </div>
-        <div class="field-group" id="grpPurBillNo" style="width: 140px; display: flex;"><label>Purchase Bill No *</label><input type="text" id="purBillNo" class="step-nav" data-step="2.5" placeholder="e.g. INV-8891" onblur="checkDuplicatePurchaseBill()"></div>
+        <div class="field-group" id="grpPurBillNo" style="width: 135px; display: flex;"><label>Purchase Bill No *</label><input type="text" id="purBillNo" class="step-nav" data-step="2.5" placeholder="e.g. INV-8891" onblur="checkDuplicatePurchaseBill()"></div>
         <div class="field-group" id="grpMobile" style="width: 110px; display: none;"><label>Mobile</label><input type="text" id="partyMobile" maxlength="10" class="step-nav" data-step="3"></div>
-        <div class="field-group" id="grpDoctor" style="width: 175px; display: none;">
+        <div class="field-group" id="grpDoctor" style="width: 170px; display: none;">
           <label>Doctor (F2/F3)</label>
           <div class="dropdown-with-actions"><select id="docDoctor" class="step-nav" data-step="4" style="flex:1;"></select><button type="button" class="btn-sub-act" onclick="openSubMaster('doctor', false)">+F2</button><button type="button" class="btn-sub-act" onclick="openSubMaster('doctor', true)">✎F3</button></div>
         </div>
-        <div class="field-group" style="width:120px;"><label id="lblPayMode">Cash / Credit</label><select id="docPayMode" class="step-nav" data-step="5"><option value="Credit">Credit (Udhar)</option><option value="Cash">Cash</option><option value="Bank">Bank</option></select></div>
+        <div class="field-group" style="width:115px;"><label id="lblPayMode">Cash / Credit</label><select id="docPayMode" class="step-nav" data-step="5"><option value="Credit">Credit (Udhar)</option><option value="Cash">Cash</option><option value="Bank">Bank</option></select></div>
       </div>
 
       <div id="partyDatabaseDetails" class="party-db-details" style="display:none;">
@@ -666,20 +671,20 @@
 
       <div class="marg-speed-bar">
         <div class="field-group" style="position:relative;">
-          <label>Item Name (% Search | F2/F3 | F4 Reg | F9 History)</label>
-          <input type="text" id="entryItem" class="step-nav" data-step="6" placeholder="e.g. %625 or %dolo..." autocomplete="off">
+          <label>Item Search (% / Type | F2 New | F9 History)</label>
+          <input type="text" id="entryItem" class="step-nav item-entry-field" data-step="6" placeholder="Search medicine name or %..." autocomplete="off">
           <div id="searchPopup" class="search-popup" style="display: none;">
             <table class="search-table"><thead><tr><th>Medicine Name</th><th>Category</th><th>Packing</th><th>Company</th><th>Rack</th><th>GST%</th><th>MRP</th><th class="num">Stock (Pcs)</th></tr></thead><tbody id="searchTableBody"></tbody></table>
           </div>
         </div>
-        <div class="field-group"><label>Batch</label><input type="text" id="entryBatch" class="step-nav" data-step="6.1"></div>
-        <div class="field-group"><label>Expiry</label><input type="text" id="entryExp" class="step-nav" data-step="6.2" placeholder="MM/YYYY"></div>
-        <div class="field-group"><label id="lblEntryQty">Qty</label><input type="number" id="entryQty" min="1" value="1" class="num step-nav" data-step="7"></div>
-        <div class="field-group"><label>Free</label><input type="number" id="entryFree" min="0" value="0" class="num step-nav" data-step="8"></div>
-        <div class="field-group"><label id="lblEntryRate">Pur.Rate</label><input type="number" id="entryRate" step="0.01" value="0.00" class="num step-nav" data-step="9"></div>
-        <div class="field-group"><label>Disc%</label><input type="number" id="entryDisc" step="0.01" value="0.00" class="num step-nav" data-step="10"></div>
+        <div class="field-group"><label>Batch</label><input type="text" id="entryBatch" class="step-nav item-entry-field" data-step="6.1"></div>
+        <div class="field-group"><label>Expiry</label><input type="text" id="entryExp" class="step-nav item-entry-field" data-step="6.2" placeholder="MM/YYYY"></div>
+        <div class="field-group"><label id="lblEntryQty">Qty [F9]</label><input type="number" id="entryQty" min="1" value="1" class="num step-nav item-entry-field" data-step="7"></div>
+        <div class="field-group"><label>Free</label><input type="number" id="entryFree" min="0" value="0" class="num step-nav item-entry-field" data-step="8"></div>
+        <div class="field-group"><label id="lblEntryRate">Pur.Rate</label><input type="number" id="entryRate" step="0.01" value="0.00" class="num step-nav item-entry-field" data-step="9"></div>
+        <div class="field-group"><label>Disc%</label><input type="number" id="entryDisc" step="0.01" value="0.00" class="num step-nav item-entry-field" data-step="10"></div>
         <div class="field-group"><label>Net Cost</label><input type="text" id="entryNetCost" readonly="" class="num" style="background:#fef3c7; font-weight:bold;"></div>
-        <div class="field-group"><label>MRP</label><input type="number" id="entryMrp" step="0.01" value="0.00" class="num step-nav" data-step="11"></div>
+        <div class="field-group"><label>MRP</label><input type="number" id="entryMrp" step="0.01" value="0.00" class="num step-nav item-entry-field" data-step="11"></div>
         <div class="field-group"><label>Amount</label><input type="text" id="entryAmount" readonly="" class="num" style="background:#f1f5f9; font-weight:bold;"></div>
         <div><button type="button" class="action-btn btn-green step-nav" data-step="11.5" id="btnAddRow" style="width:100%; padding:5px 0;" onclick="addItemToGrid()">Add</button></div>
       </div>
@@ -691,16 +696,34 @@
         </table>
       </div>
 
+      <!-- PATIENT / PARTY LAST SALE RECORD BOX -->
       <div id="lastSalesPopup" class="last-sales-bottom-box">
-        <div style="font-weight:bold; font-size:11px; color:#78350f; margin-bottom:2px; display:flex; justify-content:space-between;">
-          <span>🕒 Last 10 Sales History: <span id="lblLastSalesItemName" style="color:#000;"></span></span>
-          <span style="cursor:pointer;" onclick="document.getElementById('lastSalesPopup').style.display='none';">× Close</span>
+        <div style="font-weight:bold; font-size:11.5px; color:#78350f; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center;">
+          <span>🕒 <span id="lblLastSalesTitle">Patient / Party Last Sale Record</span>: <span id="lblLastSalesItemName" style="color:#000;"></span></span>
+          <span style="cursor:pointer; font-weight:800;" onclick="document.getElementById('lastSalesPopup').style.display='none';">× Close</span>
         </div>
-        <table class="last-sales-table"><thead><tr><th>Date</th><th>Bill No</th><th>Customer / Party Name</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Disc%</th><th class="num">Amount</th></tr></thead><tbody id="lastSalesTableBody"></tbody></table>
+        <table class="last-sales-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Bill No</th>
+              <th>Patient / Party</th>
+              <th>Medicine</th>
+              <th>Batch</th>
+              <th class="num">Qty</th>
+              <th class="num">Rate</th>
+              <th class="num">Disc%</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="lastSalesTableBody"></tbody>
+        </table>
       </div>
 
       <div class="marg-footer">
-        <div class="hints-box"><strong>Smart Hotkeys:</strong> [Enter] Aage Badhne ke liye | [Esc] Peeche Jaane ke liye | [F2] New Master | [End] Bill Discount</div>
+        <div class="hints-box">
+          <strong>Smart Hotkeys:</strong> [Enter] Aage Badhne ke liye | [Esc] Peeche Jaane ke liye | [F2] New Master | [F9] Item/Qty par Purchase &amp; Sale Details | [End] Bill Discount
+        </div>
         <div class="totals-box">
           <div class="total-row"><label>Taxable Sub Amount:</label><input type="text" id="subTaxable" readonly=""></div>
           <div class="total-row"><label>Bill Discount (-):</label><input type="number" id="billDiscount" value="0.00" step="0.01" class="step-nav" data-step="12" oninput="calcBillTotals()"></div>
@@ -907,7 +930,7 @@
   <div class="bottom-status-bar">
     <div><span style="color:#4ade80;">●</span> <span id="footerDbStatus">Database Connected</span> &nbsp;|&nbsp; DHRUVA Billing ERP v2.5</div>
     <div style="font-style:italic; color:#fef08a;">Authorised MARG / DHRUVA ERP PARTNER</div>
-    <div>🛡️ Enter: Next | Esc: Back &nbsp;|&nbsp; Hotkeys: F8 Sale | F9 Purchase</div>
+    <div>🛡️ Enter: Next | Esc: Back | F9: Pur/Sale Detail &nbsp;|&nbsp; F8 Sale | F9 Purchase</div>
   </div>
 </div>
 
@@ -922,16 +945,32 @@
   </div>
 </div>
 
+<!-- F9 4-TAB PURCHASE & SALE DETAILS MODAL -->
 <div id="f9ItemHistoryModal" class="modal-overlay">
   <div class="f9-modal-card">
-    <div class="f9-modal-head"><span id="f9ModalTitle">Item History</span><span style="cursor:pointer;" onclick="closeF9Modal()">×</span></div>
+    <div class="f9-modal-head"><span id="f9ModalTitle">Item History (F9)</span><span style="cursor:pointer;" onclick="closeF9Modal()">×</span></div>
     <div class="f9-tabs">
-      <button type="button" class="f9-tab active" onclick="switchF9Tab(event, 'panePurDetail')">Purchase Details</button>
-      <button type="button" class="f9-tab" onclick="switchF9Tab(event, 'paneSaleDetail')">Sale Detail</button>
+      <button type="button" class="f9-tab active" data-pane="panePurParty" onclick="switchF9Tab(event, 'panePurParty')">1. Purchase to Party</button>
+      <button type="button" class="f9-tab" data-pane="paneAllPur" onclick="switchF9Tab(event, 'paneAllPur')">2. All Party Details</button>
+      <button type="button" class="f9-tab" data-pane="paneSalePatient" onclick="switchF9Tab(event, 'paneSalePatient')">3. Sale to Patient</button>
+      <button type="button" class="f9-tab" data-pane="paneAllSale" onclick="switchF9Tab(event, 'paneAllSale')">4. All Sale</button>
     </div>
-    <div id="panePurDetail" class="f9-content-pane active"><table><thead><tr><th>Date</th><th>Bill No</th><th>Supplier</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody id="f9PurDetailBody"></tbody></table></div>
-    <div id="paneSaleDetail" class="f9-content-pane"><table><thead><tr><th>Date</th><th>Bill No</th><th>Customer</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody id="f9SaleDetailBody"></tbody></table></div>
-    <div style="padding:8px 12px; background:#f1f5f9; display:flex; justify-content:flex-end;"><button type="button" class="action-btn btn-secondary" onclick="closeF9Modal()">Close</button></div>
+    <div id="panePurParty" class="f9-content-pane active">
+      <table><thead><tr><th>Date</th><th>Bill No</th><th>Supplier / Party</th><th>Batch</th><th>Exp</th><th class="num">Qty</th><th class="num">Free</th><th class="num">Rate</th><th class="num">Disc%</th><th class="num">MRP</th><th class="num">Amount</th></tr></thead><tbody id="f9PurPartyBody"></tbody></table>
+    </div>
+    <div id="paneAllPur" class="f9-content-pane">
+      <table><thead><tr><th>Date</th><th>Bill No</th><th>Supplier / Party</th><th>Batch</th><th>Exp</th><th class="num">Qty</th><th class="num">Free</th><th class="num">Rate</th><th class="num">Disc%</th><th class="num">MRP</th><th class="num">Amount</th></tr></thead><tbody id="f9AllPurBody"></tbody></table>
+    </div>
+    <div id="paneSalePatient" class="f9-content-pane">
+      <table><thead><tr><th>Date</th><th>Bill No</th><th>Patient / Customer</th><th>Batch</th><th>Exp</th><th class="num">Qty</th><th class="num">Free</th><th class="num">Rate</th><th class="num">Disc%</th><th class="num">MRP</th><th class="num">Amount</th></tr></thead><tbody id="f9SalePatientBody"></tbody></table>
+    </div>
+    <div id="paneAllSale" class="f9-content-pane">
+      <table><thead><tr><th>Date</th><th>Bill No</th><th>Patient / Customer</th><th>Batch</th><th>Exp</th><th class="num">Qty</th><th class="num">Free</th><th class="num">Rate</th><th class="num">Disc%</th><th class="num">MRP</th><th class="num">Amount</th></tr></thead><tbody id="f9AllSaleBody"></tbody></table>
+    </div>
+    <div style="padding:8px 12px; background:#f1f5f9; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:11px; color:#475569;">Tip: Left/Right Arrow se tabs badlein, Esc/F9 se band karein.</span>
+      <button type="button" class="action-btn btn-secondary" onclick="closeF9Modal()">Close</button>
+    </div>
   </div>
 </div>
 
@@ -1124,7 +1163,7 @@
   document.getElementById('accVchDate').valueAsDate = new Date();
   renderFinancialYearOptions();
 
-  const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzgupl1FFL8JbukEdHCi0lPZu7ZSiQywHwQaVrhgYTdElyfBIMXP65yJYPTqvHzALpbig/exec";
+  const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbw4_20sYC8jJyu7j-TVUfEA3aAPf_CwQn9jtMyZ-AR9hzK2AURgF-NdDBgTTPKRGpk/exec";
 
   function setCloudStatus(text, bg) {
     const badge = document.getElementById('cloudSyncBadge');
@@ -1657,7 +1696,6 @@
     }
   }
 
-  /* MULTI-SHEET GSTR-1 EXCEL EXPORT (.XLSX) */
   function exportGstr1MultiSheetExcel() {
     if (typeof XLSX === 'undefined') {
       alert("Excel library load ho rahi hai, kripya 2 second baad dobara click karein.");
@@ -2212,8 +2250,162 @@
   }
 
   /* =========================================================================
-     4. BILLING, LEDGERS, INVENTORY, B2CS & ENTER/ESC KEYBOARD NAVIGATION
+     4. BILLING, PATIENT LAST SALE RECORD & F9 4-TAB HISTORY MODAL
      ========================================================================= */
+  function showPatientLastSalesRecord(partyName, itemNameFilter = '') {
+    const box = document.getElementById('lastSalesPopup');
+    const tbody = document.getElementById('lastSalesTableBody');
+    const titleEl = document.getElementById('lblLastSalesTitle');
+    const nameEl = document.getElementById('lblLastSalesItemName');
+    if (!box || !tbody) return;
+
+    const pClean = String(partyName || '').trim();
+    const iClean = String(itemNameFilter || '').trim();
+    if (!pClean && !iClean) { box.style.display = 'none'; return; }
+
+    const records = [];
+    (partyTransactionsDB || []).slice().reverse().forEach(t => {
+      if (t.type !== 'Sale') return;
+      if (pClean && String(t.party || '').toLowerCase() !== pClean.toLowerCase()) return;
+      const items = Array.isArray(t.items) ? t.items : [];
+      items.forEach(it => {
+        if (iClean && String(it.item || '').toLowerCase() !== iClean.toLowerCase()) return;
+        records.push({
+          date: t.date || '-',
+          vchNo: t.vchNo || '-',
+          party: t.party || '-',
+          item: it.item || '-',
+          batch: it.batch || '-',
+          qty: it.qty || 0,
+          rate: parseFloat(it.rate) || 0,
+          disc: parseFloat(it.disc) || 0,
+          amount: parseFloat(it.amount) || 0
+        });
+      });
+    });
+
+    const top10 = records.slice(0, 10);
+    if (titleEl) titleEl.textContent = pClean ? 'Patient / Party Last Sale Record' : 'Item Last 10 Sales Record';
+    if (nameEl) nameEl.textContent = [pClean, iClean].filter(Boolean).join(' — ');
+
+    if (!top10.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:8px; color:#78350f;">Is ${pClean ? 'Patient/Party' : 'Item'} ka koi purana Sale record nahi mila.</td></tr>`;
+    } else {
+      tbody.innerHTML = top10.map(r => `
+        <tr>
+          <td>${r.date}</td>
+          <td><strong>${r.vchNo}</strong></td>
+          <td>${r.party}</td>
+          <td><strong>${r.item}</strong></td>
+          <td>${r.batch}</td>
+          <td class="num">${r.qty}</td>
+          <td class="num">₹${r.rate.toFixed(2)}</td>
+          <td class="num">${r.disc}%</td>
+          <td class="num"><strong>₹${r.amount.toFixed(2)}</strong></td>
+        </tr>
+      `).join('');
+    }
+    box.style.display = 'block';
+  }
+
+  function openF9ItemHistoryModal() {
+    const typedItem = document.getElementById('entryItem').value.trim();
+    const itemName = (activeItemObj && activeItemObj.name) ? activeItemObj.name : typedItem;
+    const partyName = document.getElementById('partyName').value.trim();
+
+    document.getElementById('f9ModalTitle').textContent = `📊 History (F9) — Item: ${itemName || 'ALL ITEMS'} ${partyName ? '| Party/Patient: ' + partyName : ''}`;
+
+    const purPartyRows = [];
+    const allPurRows = [];
+    const salePatientRows = [];
+    const allSaleRows = [];
+
+    (partyTransactionsDB || []).slice().reverse().forEach(t => {
+      const items = Array.isArray(t.items) ? t.items : [];
+      items.forEach(it => {
+        if (itemName && String(it.item || '').toLowerCase() !== itemName.toLowerCase()) return;
+        const rowObj = {
+          date: t.date || '-',
+          vchNo: t.vchNo || '-',
+          party: t.party || '-',
+          item: it.item || '-',
+          batch: it.batch || '-',
+          exp: it.exp || '-',
+          qty: parseFloat(it.qty) || 0,
+          free: parseFloat(it.free) || 0,
+          rate: parseFloat(it.rate) || 0,
+          disc: parseFloat(it.disc) || 0,
+          mrp: parseFloat(it.mrp) || 0,
+          amount: parseFloat(it.amount) || 0
+        };
+
+        if (t.type === 'Purchase') {
+          allPurRows.push(rowObj);
+          if (partyName && String(t.party || '').toLowerCase() === partyName.toLowerCase()) {
+            purPartyRows.push(rowObj);
+          }
+        } else if (t.type === 'Sale') {
+          allSaleRows.push(rowObj);
+          if (partyName && String(t.party || '').toLowerCase() === partyName.toLowerCase()) {
+            salePatientRows.push(rowObj);
+          }
+        }
+      });
+    });
+
+    const renderHistRows = (rows, emptyMsg) => rows.length
+      ? rows.map(r => `
+          <tr>
+            <td>${r.date}</td>
+            <td><strong>${r.vchNo}</strong></td>
+            <td>${r.party}${!itemName ? ' <small style="color:#64748b;">(' + r.item + ')</small>' : ''}</td>
+            <td>${r.batch}</td>
+            <td>${r.exp}</td>
+            <td class="num"><strong>${r.qty}</strong></td>
+            <td class="num">${r.free}</td>
+            <td class="num">₹${r.rate.toFixed(2)}</td>
+            <td class="num">${r.disc}%</td>
+            <td class="num">₹${r.mrp.toFixed(2)}</td>
+            <td class="num"><strong>₹${r.amount.toFixed(2)}</strong></td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="11" style="text-align:center; padding:12px; color:#64748b;">${emptyMsg}</td></tr>`;
+
+    document.getElementById('f9PurPartyBody').innerHTML = renderHistRows(
+      purPartyRows,
+      partyName ? `'${partyName}' se is item ki koi purchase entry nahi mili.` : 'Upar Party/Supplier select karein ya "2. All Party Details" tab dekhein.'
+    );
+    document.getElementById('f9AllPurBody').innerHTML = renderHistRows(allPurRows, 'Koi purchase record nahi mila.');
+    document.getElementById('f9SalePatientBody').innerHTML = renderHistRows(
+      salePatientRows,
+      partyName ? `'${partyName}' ko is item ki koi sale entry nahi mili.` : 'Upar Patient/Customer select karein ya "4. All Sale" tab dekhein.'
+    );
+    document.getElementById('f9AllSaleBody').innerHTML = renderHistRows(allSaleRows, 'Koi sale record nahi mila.');
+
+    let defaultPane = activeBillType === 'Purchase'
+      ? (partyName ? 'panePurParty' : 'paneAllPur')
+      : (partyName ? 'paneSalePatient' : 'paneAllSale');
+
+    document.querySelectorAll('#f9ItemHistoryModal .f9-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.pane === defaultPane);
+    });
+    document.querySelectorAll('#f9ItemHistoryModal .f9-content-pane').forEach(pane => {
+      pane.classList.toggle('active', pane.id === defaultPane);
+    });
+
+    document.getElementById('f9ItemHistoryModal').style.display = 'flex';
+  }
+
+  function switchF9Tab(ev, paneId) {
+    if (ev) ev.preventDefault();
+    document.querySelectorAll('#f9ItemHistoryModal .f9-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.pane === paneId);
+    });
+    document.querySelectorAll('#f9ItemHistoryModal .f9-content-pane').forEach(pane => {
+      pane.classList.toggle('active', pane.id === paneId);
+    });
+  }
+
   function populateItemMasterDropdowns() {
     document.getElementById('im_category').innerHTML = categoriesDB.map(c => `<option value="${c}">${c}</option>`).join('');
     document.getElementById('im_company').innerHTML = companiesDB.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -2307,7 +2499,8 @@
     document.getElementById('grpDoctor').style.display = isPur ? 'none' : 'flex';
     document.getElementById('grpPurBillNo').style.display = isPur ? 'flex' : 'none';
     document.getElementById('lblEntryRate').innerText = isPur ? 'Pur.Rate (Excl)' : 'Rate (Per Pcs)';
-    document.getElementById('lblEntryQty').innerText = isPur ? 'Qty (Strip)' : 'Qty (Pcs)';
+    document.getElementById('lblEntryQty').innerText = isPur ? 'Qty (Strip) [F9]' : 'Qty (Pcs) [F9]';
+    document.getElementById('lastSalesPopup').style.display = 'none';
     if (!isPur) { populateDoctorDropdown(); updateInvoiceNumberSequence(); }
     showScreen('billing');
     setTimeout(() => document.getElementById(isPur ? 'partyName' : 'docSaleType').focus(), 40);
@@ -2320,6 +2513,7 @@
     modifyingInvoiceNo = found.vchNo;
     if (activeBillType === 'Purchase') document.getElementById('purBillNo').value = found.vchNo; else document.getElementById('displayInvNo').value = found.vchNo;
     document.getElementById('docDate').value = found.date; document.getElementById('partyName').value = found.party;
+    showPatientLastSalesRecord(found.party);
     activeBillRows = found.items ? JSON.parse(JSON.stringify(found.items)) : [];
     renderBillGrid(); calcBillTotals();
   }
@@ -2436,18 +2630,24 @@
     document.getElementById('partyName').value = p.name;
     if (p.contact && document.getElementById('partyMobile')) document.getElementById('partyMobile').value = p.contact;
     showPartyDatabaseDetails(p);
+    showPatientLastSalesRecord(p.name);
     document.getElementById('partySearchPopup').style.display = 'none';
     moveStepForward(document.getElementById('partyName'));
   }
 
   let filteredItems = [], itemSearchIdx = 0;
-  document.getElementById('entryItem').addEventListener('input', function() {
-    const raw = this.value.trim();
-    if (!raw) { document.getElementById('searchPopup').style.display = 'none'; return; }
-    const q = raw.replace(/^%+/, '').toLowerCase();
+  function filterAndShowItemsPopup(rawText) {
+    const q = String(rawText || '').trim().replace(/^%+/, '').toLowerCase();
     itemSearchIdx = 0;
     filteredItems = inventoryDB.filter(it => !q || it.name.toLowerCase().includes(q));
     renderItemSearchPopup();
+  }
+
+  document.getElementById('entryItem').addEventListener('input', function() {
+    filterAndShowItemsPopup(this.value);
+  });
+  document.getElementById('entryItem').addEventListener('focus', function() {
+    if (inventoryDB.length > 0) filterAndShowItemsPopup(this.value);
   });
 
   function renderItemSearchPopup() {
@@ -2465,6 +2665,9 @@
     activeItemObj = it;
     document.getElementById('entryItem').value = it.name;
     document.getElementById('searchPopup').style.display = 'none';
+    const currentParty = document.getElementById('partyName').value.trim();
+    showPatientLastSalesRecord(currentParty, it.name);
+
     if (activeBillType === 'Sale' && it.batches && it.batches.length > 0) openBatchModal(it);
     else {
       document.getElementById('entryRate').value = (it.purRate || 0).toFixed(2);
@@ -2667,6 +2870,7 @@
     activeBillRows = []; renderBillGrid();
     ['partyName', 'purBillNo', 'partyMobile'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     ['subTaxable', 'totalGst', 'grandTotal'].forEach(id => document.getElementById(id).value = '0.00');
+    document.getElementById('lastSalesPopup').style.display = 'none';
     showPartyDatabaseDetails(null);
     updateInvoiceNumberSequence();
   }
@@ -2867,6 +3071,17 @@
     return false;
   }
 
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('#entryItem') && !e.target.closest('#searchPopup')) {
+      const sp = document.getElementById('searchPopup');
+      if (sp) sp.style.display = 'none';
+    }
+    if (!e.target.closest('#partyName') && !e.target.closest('#partySearchPopup')) {
+      const pp = document.getElementById('partySearchPopup');
+      if (pp) pp.style.display = 'none';
+    }
+  });
+
   document.addEventListener('keydown', function(e) {
     const active = document.activeElement;
     const partyPopup = document.getElementById('partySearchPopup');
@@ -2880,6 +3095,19 @@
     const printModal = document.getElementById('printPreviewModal');
     const f9Modal = document.getElementById('f9ItemHistoryModal');
     const regModal = document.getElementById('regActionModal');
+
+    if (f9Modal && f9Modal.style.display === 'flex') {
+      if (e.key === 'Escape' || e.key === 'F9') { e.preventDefault(); closeF9Modal(); return; }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const tabs = Array.from(document.querySelectorAll('#f9ItemHistoryModal .f9-tab'));
+        const curIdx = tabs.findIndex(t => t.classList.contains('active'));
+        const nextIdx = (curIdx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        switchF9Tab(null, tabs[nextIdx].dataset.pane);
+        return;
+      }
+      return;
+    }
 
     if (batchModal && batchModal.style.display === 'flex') {
       if (e.key === 'ArrowDown') { e.preventDefault(); if (currentBatchList.length) { activeBatchIndex = (activeBatchIndex + 1) % currentBatchList.length; renderBatchModalList(); } return; }
@@ -2909,7 +3137,6 @@
       { el: fyModal, nav: '#financialYearModal .fy-nav', close: closeFinancialYearForm },
       { el: resetModal, nav: null, close: closeResetModal },
       { el: printModal, nav: null, close: closeSalePrintPreview },
-      { el: f9Modal, nav: null, close: closeF9Modal },
       { el: regModal, nav: null, close: closeRegActionModal }
     ];
 
@@ -2935,8 +3162,18 @@
       }
     }
 
+    // F9 inside Billing Item/Qty/Rate/Disc/MRP bar opens 4-Tab Purchase/Sale History Modal
+    if (e.key === 'F9') {
+      e.preventDefault();
+      if (currentActiveScreen === 'billing' && active && active.classList.contains('item-entry-field')) {
+        openF9ItemHistoryModal();
+      } else {
+        openBilling('Purchase');
+      }
+      return;
+    }
+
     if (e.key === 'F8') { e.preventDefault(); openBilling('Sale'); return; }
-    if (e.key === 'F9' && (!active || !active.id || !active.id.includes('entry'))) { e.preventDefault(); openBilling('Purchase'); return; }
     if (e.key === 'F2') {
       e.preventDefault();
       if (active && active.id === 'entryItem') openItemMasterModal(false, active.value);
@@ -2956,6 +3193,7 @@
         if (active.id === 'partyName' && active.value.trim()) {
           const matched = ledgersDB.find(l => l.name.toLowerCase() === active.value.trim().toLowerCase());
           if (matched) showPartyDatabaseDetails(matched);
+          showPatientLastSalesRecord(active.value.trim());
         }
         if (active.id === 'purBillNo' && !checkDuplicatePurchaseBill()) return;
         moveStepForward(active);
