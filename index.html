@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <title>DOORA MEDICAL STORE - DHRUVA ERP</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DHRUVA ERP — Complete Billing & Smart Purchase Import</title>
   <!-- SheetJS Library for Multi-Sheet GSTR-1 .xlsx Export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- PDF.js for client-side PDF extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Tesseract.js for client-side Image OCR -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --tally-blue: #0f3e6d;
@@ -36,9 +41,9 @@
     /* MAIN APP WINDOW FRAME */
     .erp-container {
       display: grid !important;
-      grid-template-columns: 205px minmax(0, 1fr);
+      grid-template-columns: 220px minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr) 32px;
-      max-width: 1680px;
+      max-width: 1720px;
       min-height: calc(100vh - 16px);
       margin: 0 auto;
       background: #f0f6fe;
@@ -97,8 +102,8 @@
       grid-row: 2;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      padding: 10px 8px;
+      gap: 3px;
+      padding: 8px 8px;
       background: linear-gradient(180deg, #0d3b80 0%, #09295c 55%, #061b3d 100%);
       border-right: 2px solid #1e40af;
       overflow-y: auto;
@@ -112,14 +117,14 @@
       color: #e2e8f0;
       border: 1px solid transparent;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 7px;
-      padding: 8px 10px;
+      border-radius: 6px;
+      padding: 7px 10px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       transition: all 0.15s ease;
     }
     .nav-btn:hover { background: rgba(59, 130, 246, 0.28); color: #ffffff; padding-left: 13px; }
@@ -130,8 +135,6 @@
       border-color: #93c5fd;
       box-shadow: 0 3px 10px rgba(37, 99, 235, 0.45);
     }
-    .nav-btn span { color: #fde047; font-weight: 800; }
-    .nav-btn.active span { color: #ffffff; }
     .nav-btn.danger-btn { margin-top: auto; background: rgba(220, 38, 38, 0.22); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.4); }
     .nav-btn.danger-btn:hover { background: #dc2626; color: #fff; }
 
@@ -206,6 +209,156 @@
       color: #ffffff; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; border-top: 1px solid #60a5fa;
     }
 
+    /* ================= SMART PURCHASE (PDF, IMAGE, PHOTO) SCREEN STYLES ================= */
+    .sp-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .sp-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #0e7490;
+      background: #ecfeff;
+      border: 1px solid #a5f3fc;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+    .sp-status-bar {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: #ecfeff;
+      border: 1px solid #67e8f9;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .sp-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2.5px solid #0891b2;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spSpin 0.8s linear infinite;
+    }
+    @keyframes spSpin { to { transform: rotate(360deg); } }
+
+    .sp-header-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+    .sp-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      max-height: 430px;
+      background: #fff;
+    }
+    .sp-grid-table {
+      width: 100%;
+      min-width: 1480px;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+    }
+    .sp-grid-table th {
+      background: #cffafe !important;
+      color: #0f172a !important;
+      border-bottom: 2px solid #64748b;
+      border-right: 1px solid #94a3b8;
+      padding: 6px 6px;
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .sp-grid-table td {
+      padding: 4px 5px;
+      border-bottom: 1px solid #cbd5e1;
+      border-right: 1px solid #cbd5e1;
+      vertical-align: middle;
+    }
+    .sp-cell-input {
+      width: 100%;
+      padding: 3px 5px;
+      border-radius: 3px;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sp-cell-auto {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #0f172a;
+      cursor: default;
+    }
+    .sp-cell-manual {
+      background: #fffbeb !important;
+      border: 1px solid #f59e0b !important;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .sp-mode-toggle {
+      display: inline-flex;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      background: #fff;
+      padding: 2px;
+      gap: 2px;
+    }
+    .sp-mode-btn {
+      border: none;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #475569;
+    }
+    .sp-mode-btn.active-auto { background: #0891b2; color: #fff; }
+    .sp-mode-btn.active-manual { background: #d97706; color: #fff; }
+
+    .sp-summary-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #f8fafc;
+      border-top: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      margin-top: 8px;
+      border-radius: 0 0 8px 8px;
+    }
+    .sp-kpi-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sp-kpi-pill {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 6px 12px;
+      min-width: 130px;
+    }
+    .sp-kpi-pill small { display: block; font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase; }
+    .sp-kpi-pill strong { font-size: 14px; color: #0f172a; }
+    .sp-kpi-pill.net-box { background: #0f172a; border-color: #0f172a; }
+    .sp-kpi-pill.net-box small { color: #67e8f9; }
+    .sp-kpi-pill.net-box strong { color: #ffffff; font-size: 15px; }
+
     /* ================= MARG CLASSIC ACCOUNTING REPORTS (TB, BS, P&L, GSTR-1) ================= */
     .marg-classic-sheet {
       background: #f3f7ec;
@@ -261,13 +414,36 @@
     .gst-tool-btn.primary { background: #15803d; color: #fff; border-color: #166534; }
     .gst-tool-btn.danger { background: #b91c1c; color: #fff; border-color: #991b1b; }
 
-    /* ================= BILLING & MODALS CSS ================= */
+    /* ================= SINGLE-LINE BILLING HEADER & MODALS CSS ================= */
     .form-grid {
-      display: flex; gap: 6px; background: #ffffff; padding: 8px 10px;
-      border: 1px solid #cbd5e1; border-radius: 7px; margin-bottom: 7px; flex-wrap: wrap; align-items: flex-end;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 5px;
+      background: #ffffff;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      margin-bottom: 7px;
+      align-items: flex-end;
+      overflow-x: auto;
     }
-    .field-group { display: flex; flex-direction: column; gap: 2px; position: relative; width: 100%; min-width: 0; }
-    .field-group label { font-size: 10px; font-weight: 700; color: #334155; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .form-grid > .field-group {
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 0;
+    }
+    .form-grid input,
+    .form-grid select {
+      padding: 3px 5px;
+      font-size: 11.5px;
+      width: 100%;
+    }
+    .form-grid .btn-sub-act {
+      padding: 3px 5px;
+      font-size: 10px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 2px; position: relative; width: 100%; }
+    .field-group label { font-size: 10px; font-weight: 700; color: #334155; text-transform: uppercase; white-space: nowrap; }
 
     input, select, textarea {
       padding: 4px 7px; border: 1px solid #94a3b8; border-radius: 4px; font-size: 12px; outline: none; background: #ffffff; width: 100%;
@@ -282,27 +458,26 @@
     .btn-sub-act:hover { background: var(--tally-blue); color: #fff; }
 
     .search-popup {
-      position: absolute; top: 100%; left: 0; width: 100%; min-width: 820px; background: #fff;
-      border: 2px solid var(--tally-blue); box-shadow: 0 8px 20px rgba(0,0,0,0.28); z-index: 1500; max-height: 260px; overflow-y: auto; display: none;
+      position: fixed; background: #fff;
+      border: 2px solid var(--tally-blue); box-shadow: 0 8px 20px rgba(0,0,0,0.28); z-index: 2500; max-height: 240px; overflow-y: auto; display: none; min-width: 520px;
     }
-    .search-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-    .search-table th { background: var(--tally-blue); color: #fff; padding: 5px 7px; text-align: left; }
-    .search-table td { padding: 5px 7px; border-bottom: 1px solid #e2e8f0; cursor: pointer; }
+    .search-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .search-table th { background: var(--tally-blue); color: #fff; padding: 5px 6px; text-align: left; }
+    .search-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; cursor: pointer; }
     .search-table tr.selected { background: #bbf7d0 !important; font-weight: bold; }
 
-    .last-sales-bottom-box { background: #fffbeb; border: 2px solid #b45309; border-radius: 6px; padding: 7px 9px; margin-bottom: 7px; display: none; max-height: 195px; overflow-y: auto; }
-    .last-sales-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    .last-sales-table th { background: #78350f; color: #fef08a; padding: 4px 6px; text-align: left; }
-    .last-sales-table td { padding: 3.5px 6px; border-bottom: 1px solid #fde68a; }
+    .last-sales-bottom-box { background: #fffbeb; border: 2px solid #b45309; border-radius: 5px; padding: 6px; margin-bottom: 6px; display: none; max-height: 180px; overflow-y: auto; }
+    .last-sales-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    .last-sales-table th { background: #78350f; color: #fef08a; padding: 3px 5px; text-align: left; }
+    .last-sales-table td { padding: 3px 5px; border-bottom: 1px solid #fde68a; }
 
-    /* Spacious Item Search + Qty/Rate/Disc/MRP Speed Bar */
     .marg-speed-bar {
-      background: #dbeafe; border: 1px solid #93c5fd; padding: 7px 9px; border-radius: 6px;
-      display: grid; grid-template-columns: minmax(250px, 2.5fr) 82px 72px 62px 52px 76px 64px 72px 76px 82px 62px;
-      gap: 5px; align-items: flex-end; margin-bottom: 7px; position: relative;
+      background: #dbeafe; border: 1px solid #93c5fd; padding: 6px 8px; border-radius: 6px;
+      display: grid; grid-template-columns: 2fr 80px 65px 45px 45px 70px 70px 50px 55px 75px 55px;
+      gap: 4px; align-items: flex-end; margin-bottom: 6px; position: relative;
     }
 
-    .table-box { border: 1px solid #cbd5e1; background: #fff; border-radius: 7px; overflow-x: auto; min-height: 120px; max-height: 260px; }
+    .table-box { border: 1px solid #cbd5e1; background: #fff; border-radius: 7px; overflow-x: auto; min-height: 120px; max-height: 280px; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11.5px; }
     th { background: #164ea8; color: #fff; padding: 6px 8px; font-size: 11px; white-space: nowrap; }
     td { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; }
@@ -313,7 +488,7 @@
     .btn-grid-del { background: var(--danger); color: #fff; }
 
     .marg-footer { display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 10px; margin-top: 6px; }
-    .hints-box { background: #ecfdf5; border-left: 3px solid var(--marg-green); padding: 6px 9px; font-size: 11px; line-height: 1.5; border-radius: 4px; }
+    .hints-box { background: #ecfdf5; border-left: 3px solid var(--marg-green); padding: 6px 8px; font-size: 11px; line-height: 1.4; border-radius: 4px; }
     .totals-box { background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 8px; border-radius: 6px; }
     .total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
     .total-row input { width: 115px; padding: 3px 5px; text-align: right; font-weight: bold; }
@@ -321,6 +496,7 @@
 
     .action-btn { padding: 5px 12px; font-weight: bold; border: none; cursor: pointer; border-radius: 5px; outline: none; font-size: 11.5px; }
     .btn-green { background: var(--marg-green); color: #fff; }
+    .btn-cyan { background: #0891b2; color: #fff; }
     .btn-secondary { background: #64748b; color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-orange { background: var(--warning); color: #fff; }
@@ -345,12 +521,12 @@
     .batch-row { display: grid; grid-template-columns: 90px 70px 75px 120px 75px 65px; padding: 5px 6px; border-bottom: 1px solid #e2e8f0; cursor: pointer; align-items: center; font-size: 11px; }
     .batch-row:hover, .batch-row.selected { background: #bbf7d0; font-weight: bold; }
 
-    .f9-modal-card { background: #fff; border: 2px solid #164ea8; border-radius: 8px; width: 920px; max-width: 96%; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
-    .f9-modal-head { background: #164ea8; color: #fff; padding: 8px 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
-    .f9-tabs { display: flex; background: #e2e8f0; border-bottom: 2px solid var(--border); flex-wrap: wrap; }
-    .f9-tab { padding: 7px 14px; font-size: 11.5px; font-weight: bold; cursor: pointer; border: none; background: transparent; color: #334155; }
-    .f9-tab.active { background: #fff; color: #164ea8; border-bottom: 3px solid #164ea8; }
-    .f9-content-pane { padding: 10px; max-height: 360px; overflow: auto; display: none; }
+    .f9-modal-card { background: #fff; border: 2px solid #164ea8; border-radius: 8px; width: 850px; max-width: 95%; overflow: hidden; }
+    .f9-modal-head { background: #164ea8; color: #fff; padding: 8px 12px; font-weight: bold; display: flex; justify-content: space-between; }
+    .f9-tabs { display: flex; background: #e2e8f0; border-bottom: 2px solid var(--border); }
+    .f9-tab { padding: 6px 12px; font-size: 11px; font-weight: bold; cursor: pointer; border: none; background: transparent; color: #334155; }
+    .f9-tab.active { background: #fff; color: #164ea8; border-bottom: 2px solid #164ea8; }
+    .f9-content-pane { padding: 10px; max-height: 350px; overflow-y: auto; display: none; }
     .f9-content-pane.active { display: block; }
 
     .master-form-card { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 10px; background: #f8fafc; max-height: 70vh; overflow-y: auto; }
@@ -401,12 +577,21 @@
     .fy-table th, .fy-table td { border:1px solid #dbe3ee; padding:8px; }
     .fy-table th { background:#eff6ff; color:#17345f; }
 
-    @media (max-width: 1280px) {
-      .marg-speed-bar { grid-template-columns: repeat(4, minmax(120px, 1fr)); }
+    #spToastContainer {
+      position: fixed;
+      bottom: 38px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 360px;
     }
+
     @media (max-width: 1150px) {
       .dash-top-cards { grid-template-columns: repeat(2, 1fr); }
       .dash-mid-grid, .dash-bottom-grid { grid-template-columns: 1fr; }
+      .sp-header-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 820px) {
       .erp-container { display: flex !important; flex-direction: column; }
@@ -418,9 +603,74 @@
       #printPreviewModal, #printSheetContainer, #printSheetContainer *, #screenReports, #screenReports *, #screenGst1, #screenGst1 * { visibility: visible; }
       .print-toolbar, #svActionButtons, .marg-gst-toolbar { display: none !important; }
     }
+  
+    /* DRILL-DOWN STYLES FOR TRIAL BALANCE, P&L A/C & BALANCE SHEET */
+    .drill-breadcrumb-bar {
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 12px;
+      border-bottom: 1px solid #93c5fd;
+    }
+    .drill-back-btn {
+      background: #facc15;
+      color: #0f172a;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 10px;
+      font-weight: 800;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .drill-back-btn:hover { background: #fde047; }
+    .drill-row { cursor: pointer; transition: background 0.1s ease; }
+    .drill-row:hover td { background: #dbeafe !important; color: #0f172a !important; }
+    .drill-row.selected-drill td { background: #1e3a8a !important; color: #ffffff !important; font-weight: bold; }
+    .drill-row.selected-drill .drill-badge { background: #facc15; color: #0f172a; border-color: #facc15; }
+    .drill-cell { cursor: pointer; }
+    .drill-cell:hover { background: #dbeafe !important; text-decoration: underline; }
+    .drill-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      margin-left: 6px;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-weight: 700;
+    }
+
+  
+    /* FULL-PAGE WORKSPACE WHEN MENU HIDES ON FORM OPEN */
+    .erp-container.menu-hidden {
+      grid-template-columns: 0px minmax(0, 1fr) !important;
+    }
+    .erp-container.menu-hidden .nav-bar {
+      display: none !important;
+    }
+    .erp-container.menu-hidden .content-area {
+      grid-column: 1 / -1 !important;
+    }
+    .sp-grid-table th, .sp-grid-table td {
+      padding: 4px 3px;
+      font-size: 11px;
+    }
+    .sp-cell-input {
+      padding: 2px 3px;
+      font-size: 11px;
+    }
+
   </style>
 </head>
 <body>
+
+<div id="spToastContainer"></div>
 
 <div class="erp-container">
   <!-- TOP HEADER BAR -->
@@ -442,7 +692,10 @@
         </svg>
         <div>
           <div class="dhruva-wordmark">DHRUVA</div>
-          <div style="font-size:10.5px; font-weight:700; color:#1d63dc;" id="hdrStoreName">DOORA MEDICAL STORE</div>
+          <div id="hdrStoreWrap" style="margin-top:2px;">
+            <span style="font-size:11px; font-weight:800; color:#1d63dc;" id="hdrStoreName">Loading Store...</span>
+            <select id="hdrStoreSelect" onchange="onHeaderStoreChange(this.value)" style="display:none; font-size:11px; font-weight:800; color:#1d63dc; background:#eff6ff; border:1px solid #93c5fd; border-radius:4px; padding:1px 4px; cursor:pointer; width:auto;"></select>
+          </div>
         </div>
       </div>
       <div class="brand-sub-tagline">Smart Billing... Smart Business...</div>
@@ -467,23 +720,24 @@
 
   <!-- LEFT DARK BLUE SIDEBAR MENU -->
   <div class="nav-bar">
-    <button type="button" class="nav-btn active" onclick="showScreen('dash')">🏠 <span>D</span>ashboard</button>
-    <button type="button" class="nav-btn" onclick="openBilling('Sale')">🧾 <span>F8</span> : Sales Invoice</button>
-    <button type="button" class="nav-btn" onclick="openBilling('Purchase')">🛒 <span>F9</span> : Purchase Entry</button>
-    <button type="button" class="nav-btn" onclick="openItemRegisterScreen()">📦 <span>F4</span> : Stock Control</button>
-    <button type="button" class="nav-btn" onclick="openStockValuationScreen()">📊 <span>S</span>tock Valuation</button>
-    <button type="button" class="nav-btn" onclick="openGst1Screen()">📑 <span>G</span>ST1 Reports</button>
-    <button type="button" class="nav-btn" onclick="openB2CSView()">📈 <span>B2</span>CS Sale</button>
-    <button type="button" class="nav-btn" onclick="openVoucher('Payment')">💰 <span>V</span>oucher Entry</button>
-    <button type="button" class="nav-btn" onclick="showScreen('ledger')">👥 <span>F4</span> : Party Ledger</button>
-    <button type="button" class="nav-btn" onclick="openTrialBalanceScreen()">⚖️ <span>T</span>rial Balance</button>
-    <button type="button" class="nav-btn" onclick="openProfitLossScreen()">📉 <span>P</span>&amp;L Account</button>
-    <button type="button" class="nav-btn" onclick="openBalanceSheetScreen()">📋 <span>B</span>alance Sheet</button>
-    <button type="button" class="nav-btn" onclick="showScreen('gateway')">🏛️ <span>G</span>ateway Menu</button>
-    <button type="button" class="nav-btn" onclick="showScreen('import')">📂 Master <span>I</span>mport</button>
-    <button type="button" class="nav-btn" onclick="openFinancialYearForm()">⚙️ Financial Year</button>
-    <button type="button" class="nav-btn" style="background:rgba(37,99,235,0.35); border-color:#60a5fa;" onclick="manualSyncFromSheet()">☁️ Sync Sheet</button>
-    <button type="button" class="nav-btn danger-btn" onclick="openResetModal()">⚠️ Reset Data</button>
+    <button type="button" id="navBtnDash" class="nav-btn active" onclick="showScreen('dash')">🏠 Dashboard</button>
+    <button type="button" id="navBtnSale" class="nav-btn" onclick="openBilling('Sale')">🧾 Sale</button>
+    <button type="button" id="navBtnPurManual" class="nav-btn" onclick="openBilling('Purchase')">🛒 Purchase Manual</button>
+    <button type="button" id="navBtnPurSmart" class="nav-btn" onclick="openSmartPurchaseScreen()">📄 Purchase (Pdf.Image,Photo)</button>
+    <button type="button" id="navBtnStockCtrl" class="nav-btn" onclick="openItemRegisterScreen()">📦 Stock Control</button>
+    <button type="button" id="navBtnStockVal" class="nav-btn" onclick="openStockValuationScreen()">📊 STOCK VALUTION</button>
+    <button type="button" id="navBtnB2cs" class="nav-btn" onclick="openB2CSView()">📈 B2CS SALE REPORT</button>
+    <button type="button" id="navBtnVoucher" class="nav-btn" onclick="openVoucher('Payment')">💰 VOUCHER ENTRY</button>
+    <button type="button" id="navBtnLedger" class="nav-btn" onclick="showScreen('ledger')">👥 PARTY LEDGER</button>
+    <button type="button" id="navBtnGstr1" class="nav-btn" onclick="openGst1Screen()">📑 GSTR-1 REPORT</button>
+    <button type="button" id="navBtnTb" class="nav-btn" onclick="openTrialBalanceScreen()">⚖️ TRAIL BALANCE</button>
+    <button type="button" id="navBtnPl" class="nav-btn" onclick="openProfitLossScreen()">📉 P &amp; L ACCOUNT</button>
+    <button type="button" id="navBtnBs" class="nav-btn" onclick="openBalanceSheetScreen()">📋 Balance Sheet</button>
+    <button type="button" id="navBtnGateway" class="nav-btn" onclick="showScreen('gateway')">🏛️ Gatway Menu</button>
+    <button type="button" id="navBtnImport" class="nav-btn" onclick="showScreen('import')">📂 Master Import</button>
+    <button type="button" id="navBtnFy" class="nav-btn" onclick="openFinancialYearForm()">⚙️ Financial Year</button>
+    <button type="button" id="navBtnSync" class="nav-btn" style="background:rgba(37,99,235,0.35); border-color:#60a5fa;" onclick="manualSyncFromSheet()">☁️ Sync Sheet</button>
+    <button type="button" id="navBtnRestore" class="nav-btn danger-btn" onclick="openResetModal()">🔄 Restore</button>
   </div>
 
   <!-- MAIN CONTENT WORKSPACE -->
@@ -548,9 +802,9 @@
           <div>
             <h3>Grow Your Business<br>with <span>DHRUVA ERP</span></h3>
             <ul class="promo-check-list">
-              <li>✅ Fast Keyboard Billing (Enter / Esc / F9)</li>
+              <li>✅ Fast Keyboard Billing (Enter / Esc)</li>
+              <li>✅ Smart PDF &amp; Image Purchase Import</li>
               <li>✅ Multi-Sheet GSTR-1 (.xlsx) Export</li>
-              <li>✅ Marg Style TB, P&amp;L &amp; Balance Sheet</li>
               <li>✅ Real-Time Google Sheets Sync</li>
             </ul>
             <button type="button" class="promo-cta-btn" onclick="openBilling('Sale')">Start Fast Billing (F8) →</button>
@@ -568,8 +822,8 @@
         <div class="dash-card-box">
           <div class="dash-card-head blue-bar"><span>⚡ Quick Access</span></div>
           <div class="quick-access-grid">
-            <div class="qa-tile" onclick="openBilling('Sale')"><div class="qa-circle" style="background:#16a34a;">+</div><div class="qa-label">New Invoice</div></div>
-            <div class="qa-tile" onclick="openBilling('Purchase')"><div class="qa-circle" style="background:#2563eb;">🛒</div><div class="qa-label">Purchase Entry</div></div>
+            <div class="qa-tile" onclick="openBilling('Sale')"><div class="qa-circle" style="background:#16a34a;">+</div><div class="qa-label">Sale Invoice</div></div>
+            <div class="qa-tile" onclick="openSmartPurchaseScreen()"><div class="qa-circle" style="background:#0891b2;">📄</div><div class="qa-label">PDF/Img Purchase</div></div>
             <div class="qa-tile" onclick="openStockValuationScreen()"><div class="qa-circle" style="background:#f59e0b;">📊</div><div class="qa-label">Stock Valuation</div></div>
             <div class="qa-tile" onclick="openGst1Screen()"><div class="qa-circle" style="background:#7c3aed;">📑</div><div class="qa-label">GSTR-1 Report</div></div>
           </div>
@@ -615,8 +869,9 @@
         <div class="gateway-head">Gateway of ERP</div>
         <div style="padding:4px 10px; font-size:10px; color:#64748b; font-weight:bold;">TRANSACTIONS</div>
         <div class="gateway-item" onclick="openBilling('Sale')"><span><span class="hotkey">S</span>ale Billing (F8)</span><span>Invoice</span></div>
-        <div class="gateway-item" onclick="openBilling('Purchase')"><span><span class="hotkey">P</span>urchase Inward (F9)</span><span>Inward</span></div>
-        <div class="gateway-item" onclick="openItemRegisterScreen()"><span><span class="hotkey">I</span>tem Stock Register (F4)</span><span>Register</span></div>
+        <div class="gateway-item" onclick="openBilling('Purchase')"><span><span class="hotkey">P</span>urchase Manual (F9)</span><span>Manual</span></div>
+        <div class="gateway-item" onclick="openSmartPurchaseScreen()"><span>Purchase (<span class="hotkey">P</span>df, Image, Photo)</span><span>OCR / PDF</span></div>
+        <div class="gateway-item" onclick="openItemRegisterScreen()"><span><span class="hotkey">S</span>tock Control (F4)</span><span>Register</span></div>
         <div class="gateway-item" onclick="showScreen('ledger')"><span>Party Ledger Statement (F4)</span><span>Ledger</span></div>
         <div class="gateway-item" onclick="openVoucher('Payment')"><span><span class="hotkey">V</span>oucher Entry (Payment / Receipt / Contra)</span><span>Dr/Cr</span></div>
         <div style="padding:4px 10px; font-size:10px; color:#64748b; font-weight:bold;">REPORTS &amp; STATEMENTS</div>
@@ -629,36 +884,33 @@
       </div>
     </div>
 
-    <!-- SCREEN 3: BILLING SCREEN -->
+    <!-- SCREEN 3: SINGLE-LINE MANUAL BILLING SCREEN (SALE & PURCHASE MANUAL) -->
     <div id="screenBilling" style="display: none;" class="purchase-mode">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <span id="billHeading" style="font-size:14px; font-weight:bold; color:var(--marg-green);">📥 PURCHASE VOUCHER (F9)</span>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <button type="button" class="action-btn btn-secondary" style="padding:3px 8px; font-size:11px;" onclick="openF9ItemHistoryModal()">📜 F9 History (Pur/Sale)</button>
+        <span id="billHeading" style="font-size:14px; font-weight:bold; color:var(--marg-green);">📥 PURCHASE MANUAL (F9)</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="action-btn btn-cyan" id="btnSwitchSmartPur" style="display:none; padding:3px 9px; font-size:11px;" onclick="handleSwitchSmartImport()">📄 Switch to PDF / Image / Photo Import</button>
           <button type="button" class="action-btn btn-orange" id="btnSaleModify" style="display:none; padding:3px 8px; font-size:11px;" onclick="promptSaleModify()">✏️ Bill Modify</button>
-          <span style="font-size:11px; color:#475569; font-weight:bold;">[Enter] Next | [Esc] Back | [F2] Master | [F9] Pur/Sale Detail</span>
+          <span style="font-size:11px; color:#475569; font-weight:bold;">[Enter] Next | [Esc] Back | [F2] New Master | [End] Discount</span>
         </div>
       </div>
 
       <div class="form-grid">
-        <div class="field-group" style="width:110px;"><label>Date</label><input type="date" id="docDate" class="step-nav" data-step="1" onchange="updateInvoiceNumberSequence()"></div>
-        <div class="field-group" style="width:135px;"><label>Financial Year</label><select id="financialYearSelect" class="step-nav" data-step="1.1" onchange="applyFinancialYearSelection()"></select></div>
-        <div class="field-group" id="grpInvNo" style="width: 135px; display: none;"><label>Invoice No *</label><input type="text" id="displayInvNo" class="step-nav" data-step="1.2" style="font-weight:bold; color:var(--tally-blue);"></div>
-        <div class="field-group" id="grpSaleType" style="width: 115px; display: none;"><label>Sale Type</label><select id="docSaleType" class="step-nav" data-step="1.5" onchange="updateInvoiceNumberSequence()"><option value="Retail">Retail (B2C)</option><option value="Wholesale">Wholesale (B2B)</option></select></div>
-        <div class="field-group" style="flex:1.4; min-width:230px;">
+        <div class="field-group" style="width:104px;"><label>Date</label><input type="date" id="docDate" class="step-nav" data-step="1" onchange="updateInvoiceNumberSequence()"></div>
+        <div class="field-group" style="width:106px;"><label>Financial Year</label><select id="financialYearSelect" class="step-nav" data-step="1.1" onchange="applyFinancialYearSelection()"></select></div>
+        <div class="field-group" id="grpInvNo" style="width: 118px; display: none;"><label>Invoice No *</label><input type="text" id="displayInvNo" class="step-nav" data-step="1.2" style="font-weight:bold; color:var(--tally-blue);"></div>
+        <div class="field-group" id="grpSaleType" style="width: 108px; display: none;"><label>Sale Type</label><select id="docSaleType" class="step-nav" data-step="1.5" onchange="updateInvoiceNumberSequence()"><option value="Retail">Retail (B2C)</option><option value="Wholesale">Wholesale (B2B)</option></select></div>
+        <div class="field-group" style="flex:1 1 165px; min-width:140px;">
           <label id="lblParty">Supplier / Vendor Ledger (F2/F3)</label>
-          <input type="text" id="partyName" class="step-nav" data-step="2" placeholder="Type party/patient name or % search..." autocomplete="off">
-          <div id="partySearchPopup" class="search-popup" style="display: none;">
-            <table class="search-table"><thead><tr><th>Party Ledger Name</th><th>Group Category</th><th>Station</th><th>Closing Bal</th></tr></thead><tbody id="partySearchTableBody"></tbody></table>
-          </div>
+          <input type="text" id="partyName" class="step-nav" data-step="2" placeholder="Type party name..." autocomplete="off">
         </div>
-        <div class="field-group" id="grpPurBillNo" style="width: 135px; display: flex;"><label>Purchase Bill No *</label><input type="text" id="purBillNo" class="step-nav" data-step="2.5" placeholder="e.g. INV-8891" onblur="checkDuplicatePurchaseBill()"></div>
-        <div class="field-group" id="grpMobile" style="width: 110px; display: none;"><label>Mobile</label><input type="text" id="partyMobile" maxlength="10" class="step-nav" data-step="3"></div>
-        <div class="field-group" id="grpDoctor" style="width: 170px; display: none;">
+        <div class="field-group" id="grpPurBillNo" style="width: 115px; display: flex;"><label>Purchase Bill No *</label><input type="text" id="purBillNo" class="step-nav" data-step="2.5" placeholder="INV-8891" onblur="checkDuplicatePurchaseBill()"></div>
+        <div class="field-group" id="grpMobile" style="width: 92px; display: none;"><label>Mobile</label><input type="text" id="partyMobile" maxlength="10" class="step-nav" data-step="3"></div>
+        <div class="field-group" id="grpDoctor" style="width: 162px; display: none;">
           <label>Doctor (F2/F3)</label>
           <div class="dropdown-with-actions"><select id="docDoctor" class="step-nav" data-step="4" style="flex:1;"></select><button type="button" class="btn-sub-act" onclick="openSubMaster('doctor', false)">+F2</button><button type="button" class="btn-sub-act" onclick="openSubMaster('doctor', true)">✎F3</button></div>
         </div>
-        <div class="field-group" style="width:115px;"><label id="lblPayMode">Cash / Credit</label><select id="docPayMode" class="step-nav" data-step="5"><option value="Credit">Credit (Udhar)</option><option value="Cash">Cash</option><option value="Bank">Bank</option></select></div>
+        <div class="field-group" style="width:112px;"><label id="lblPayMode">Cash / Credit</label><select id="docPayMode" class="step-nav" data-step="5"><option value="Credit">Credit (Udhar)</option><option value="Cash">Cash</option><option value="Bank">Bank</option></select></div>
       </div>
 
       <div id="partyDatabaseDetails" class="party-db-details" style="display:none;">
@@ -671,20 +923,17 @@
 
       <div class="marg-speed-bar">
         <div class="field-group" style="position:relative;">
-          <label>Item Search (% / Type | F2 New | F9 History)</label>
-          <input type="text" id="entryItem" class="step-nav item-entry-field" data-step="6" placeholder="Search medicine name or %..." autocomplete="off">
-          <div id="searchPopup" class="search-popup" style="display: none;">
-            <table class="search-table"><thead><tr><th>Medicine Name</th><th>Category</th><th>Packing</th><th>Company</th><th>Rack</th><th>GST%</th><th>MRP</th><th class="num">Stock (Pcs)</th></tr></thead><tbody id="searchTableBody"></tbody></table>
-          </div>
+          <label>Item Name (% Search | F2/F3 | F4 Reg | F9 History)</label>
+          <input type="text" id="entryItem" class="step-nav" data-step="6" placeholder="e.g. %625 or %dolo..." autocomplete="off">
         </div>
-        <div class="field-group"><label>Batch</label><input type="text" id="entryBatch" class="step-nav item-entry-field" data-step="6.1"></div>
-        <div class="field-group"><label>Expiry</label><input type="text" id="entryExp" class="step-nav item-entry-field" data-step="6.2" placeholder="MM/YYYY"></div>
-        <div class="field-group"><label id="lblEntryQty">Qty [F9]</label><input type="number" id="entryQty" min="1" value="1" class="num step-nav item-entry-field" data-step="7"></div>
-        <div class="field-group"><label>Free</label><input type="number" id="entryFree" min="0" value="0" class="num step-nav item-entry-field" data-step="8"></div>
-        <div class="field-group"><label id="lblEntryRate">Pur.Rate</label><input type="number" id="entryRate" step="0.01" value="0.00" class="num step-nav item-entry-field" data-step="9"></div>
-        <div class="field-group"><label>Disc%</label><input type="number" id="entryDisc" step="0.01" value="0.00" class="num step-nav item-entry-field" data-step="10"></div>
+        <div class="field-group"><label>Batch</label><input type="text" id="entryBatch" class="step-nav" data-step="6.1"></div>
+        <div class="field-group"><label>Expiry</label><input type="text" id="entryExp" class="step-nav" data-step="6.2" placeholder="MM/YYYY"></div>
+        <div class="field-group"><label id="lblEntryQty">Qty</label><input type="number" id="entryQty" min="1" value="1" class="num step-nav" data-step="7"></div>
+        <div class="field-group"><label>Free</label><input type="number" id="entryFree" min="0" value="0" class="num step-nav" data-step="8"></div>
+        <div class="field-group"><label id="lblEntryRate">Pur.Rate</label><input type="number" id="entryRate" step="0.01" value="0.00" class="num step-nav" data-step="9"></div>
+        <div class="field-group"><label>Disc%</label><input type="number" id="entryDisc" step="0.01" value="0.00" class="num step-nav" data-step="10"></div>
         <div class="field-group"><label>Net Cost</label><input type="text" id="entryNetCost" readonly="" class="num" style="background:#fef3c7; font-weight:bold;"></div>
-        <div class="field-group"><label>MRP</label><input type="number" id="entryMrp" step="0.01" value="0.00" class="num step-nav item-entry-field" data-step="11"></div>
+        <div class="field-group"><label>MRP</label><input type="number" id="entryMrp" step="0.01" value="0.00" class="num step-nav" data-step="11"></div>
         <div class="field-group"><label>Amount</label><input type="text" id="entryAmount" readonly="" class="num" style="background:#f1f5f9; font-weight:bold;"></div>
         <div><button type="button" class="action-btn btn-green step-nav" data-step="11.5" id="btnAddRow" style="width:100%; padding:5px 0;" onclick="addItemToGrid()">Add</button></div>
       </div>
@@ -696,34 +945,16 @@
         </table>
       </div>
 
-      <!-- PATIENT / PARTY LAST SALE RECORD BOX -->
       <div id="lastSalesPopup" class="last-sales-bottom-box">
-        <div style="font-weight:bold; font-size:11.5px; color:#78350f; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center;">
-          <span>🕒 <span id="lblLastSalesTitle">Patient / Party Last Sale Record</span>: <span id="lblLastSalesItemName" style="color:#000;"></span></span>
-          <span style="cursor:pointer; font-weight:800;" onclick="document.getElementById('lastSalesPopup').style.display='none';">× Close</span>
+        <div style="font-weight:bold; font-size:11px; color:#78350f; margin-bottom:2px; display:flex; justify-content:space-between;">
+          <span>🕒 Last 10 Sales History: <span id="lblLastSalesItemName" style="color:#000;"></span></span>
+          <span style="cursor:pointer;" onclick="document.getElementById('lastSalesPopup').style.display='none';">× Close</span>
         </div>
-        <table class="last-sales-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Bill No</th>
-              <th>Patient / Party</th>
-              <th>Medicine</th>
-              <th>Batch</th>
-              <th class="num">Qty</th>
-              <th class="num">Rate</th>
-              <th class="num">Disc%</th>
-              <th class="num">Amount</th>
-            </tr>
-          </thead>
-          <tbody id="lastSalesTableBody"></tbody>
-        </table>
+        <table class="last-sales-table"><thead><tr><th>Date</th><th>Bill No</th><th>Customer / Party Name</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Disc%</th><th class="num">Amount</th></tr></thead><tbody id="lastSalesTableBody"></tbody></table>
       </div>
 
       <div class="marg-footer">
-        <div class="hints-box">
-          <strong>Smart Hotkeys:</strong> [Enter] Aage Badhne ke liye | [Esc] Peeche Jaane ke liye | [F2] New Master | [F9] Item/Qty par Purchase &amp; Sale Details | [End] Bill Discount
-        </div>
+        <div class="hints-box"><strong>Smart Hotkeys:</strong> [Enter] Aage Badhne ke liye | [Esc] Peeche Jaane ke liye | [F2] New Master | [End] Bill Discount</div>
         <div class="totals-box">
           <div class="total-row"><label>Taxable Sub Amount:</label><input type="text" id="subTaxable" readonly=""></div>
           <div class="total-row"><label>Bill Discount (-):</label><input type="number" id="billDiscount" value="0.00" step="0.01" class="step-nav" data-step="12" oninput="calcBillTotals()"></div>
@@ -750,10 +981,114 @@
       </div>
     </div>
 
+    <!-- =========================================================================
+         SCREEN 3B: SMART PURCHASE (PDF, IMAGE, PHOTO) — COMPACT SINGLE BUTTON
+         ========================================================================= -->
+    <div id="screenSmartPurchase" style="display:none;">
+      <!-- Step 1: Compact Single-Button File Selector -->
+      <div class="sp-card" style="padding:8px 12px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="sp-badge" style="margin-bottom:0;">Step 1</span>
+            <strong style="font-size:13px; color:#0f172a;">Purchase Bill Import</strong>
+            <span style="font-size:11px; color:#64748b;">(Zero Column Shift • Auto / Manual)</span>
+          </div>
+
+          <label for="spBillFileInput" class="action-btn btn-cyan" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px; padding:6px 14px; font-size:11.5px; margin:0;">
+            <span>📄 SELCET PDF,JPG,JPEG,IMAGE,PHOT</span>
+            <input type="file" id="spBillFileInput" accept=".pdf,image/png,image/jpeg,image/jpg,image/webp" onchange="spHandleFileUpload(event)" style="display:none;">
+          </label>
+        </div>
+
+        <div id="spExtractionStatusBar" class="sp-status-bar" style="margin-top:6px; padding:6px 10px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div id="spExtractionSpinner" class="sp-spinner"></div>
+            <div>
+              <div id="spExtractionStatusTitle" style="font-weight:700; font-size:12px; color:#0f172a;">Scanning invoice...</div>
+              <div id="spExtractionStatusSub" style="font-size:10.5px; color:#475569;">Extracting columns...</div>
+            </div>
+          </div>
+          <button type="button" id="spViewRawTextBtn" class="action-btn btn-secondary" style="display:none; font-size:10.5px; padding:3px 8px;" onclick="spToggleRawTextModal()">Raw Text</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Single-Line Header Details -->
+      <div class="sp-card" style="padding:6px 10px; margin-bottom:6px;">
+        <div style="display:flex; flex-wrap:nowrap; align-items:center; gap:8px; overflow-x:auto;">
+          <span class="sp-badge" style="margin-bottom:0; background:#fef3c7; color:#92400e; border-color:#fcd34d; flex-shrink:0;">Step 2</span>
+          <div style="display:flex; align-items:center; gap:5px; flex:1 1 320px; min-width:240px;">
+            <label for="spPurchaseParty" style="font-size:10.5px; font-weight:700; color:#334155; white-space:nowrap;">PARTY <span style="color:#dc2626;">*</span></label>
+            <select id="spPurchaseParty" style="padding:4px 6px; font-weight:600; flex:1; min-width:140px;">
+              <option value="">-- Select Purchase Party Manually --</option>
+            </select>
+            <button type="button" class="btn-sub-act" style="white-space:nowrap; flex-shrink:0;" onclick="openPartyMasterModal(false, '')">+ Add (F2)</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; flex:0 0 210px;">
+            <label for="spBillNumber" style="font-size:10.5px; font-weight:700; color:#334155; white-space:nowrap;">BILL NO <span style="color:#dc2626;">*</span></label>
+            <input type="text" id="spBillNumber" placeholder="Bill / Inv No." style="padding:4px 6px; font-weight:600;">
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; flex:0 0 185px;">
+            <label for="spPurchaseDate" style="font-size:10.5px; font-weight:700; color:#334155; white-space:nowrap;">DATE <span style="color:#dc2626;">*</span></label>
+            <input type="date" id="spPurchaseDate" style="padding:4px 6px; font-weight:600;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: 14-Column Medical Invoice Grid Fitted to Full Page Width -->
+      <div class="sp-card" style="padding:6px 8px 8px 8px;">
+        <div id="spUnmatchedAlertBar" style="display:none; justify-content:space-between; align-items:center; gap:8px; background:#fffbeb; border:1px solid #f59e0b; padding:4px 10px; border-radius:6px; margin-bottom:6px;">
+          <span id="spUnmatchedCountText" style="font-size:11.5px; font-weight:700; color:#92400e;">0 Items Not Found</span>
+          <button type="button" class="action-btn btn-cyan" style="padding:3px 10px; font-size:11px;" onclick="spAutoCreateAllUnmatched()">Auto Create All Missing Items</button>
+        </div>
+
+        <div class="sp-table-wrap" style="overflow-x:auto;">
+          <table class="sp-grid-table" style="min-width:100%; width:100%; table-layout:fixed;">
+            <thead>
+              <tr>
+                <th style="width:21%;">Item Name</th>
+                <th style="width:5.5%; text-align:center;">Pack</th>
+                <th style="width:5%; text-align:right;">GST%</th>
+                <th style="width:6.5%; text-align:center;">HSN</th>
+                <th style="width:4.5%; text-align:right;">Qty.</th>
+                <th style="width:4.5%; text-align:right;">Free</th>
+                <th style="width:6.5%; text-align:right;">Rate</th>
+                <th style="width:6.5%; text-align:right;">N.Rate</th>
+                <th style="width:7.5%; text-align:right;">Amount</th>
+                <th style="width:5%; text-align:right;">Dis%</th>
+                <th style="width:6.5%; text-align:right;">M.R.P</th>
+                <th style="width:7.5%; text-align:center;">Batch</th>
+                <th style="width:5.5%; text-align:center;">Exp.</th>
+                <th style="width:8%; text-align:center; background:#e2e8f0 !important;">Option</th>
+              </tr>
+            </thead>
+            <tbody id="spPurchaseItemsTbody"></tbody>
+          </table>
+        </div>
+
+        <div id="spEmptyPlaceholder" style="padding:28px; text-align:center; color:#64748b; display:block;">
+          <strong>Koi item load nahi hua hai.</strong> Upar <strong>"SELCET PDF,JPG,JPEG,IMAGE,PHOT"</strong> button se file select karein.
+        </div>
+
+        <div class="sp-summary-footer">
+          <div class="sp-kpi-strip">
+            <div class="sp-kpi-pill"><small>Total Items / Qty</small><strong id="spSummaryItemsQty">0 / 0</strong></div>
+            <div class="sp-kpi-pill"><small>Taxable Amount</small><strong id="spSummarySubtotal">₹0.00</strong></div>
+            <div class="sp-kpi-pill"><small>Total GST</small><strong id="spSummaryGst" style="color:#0891b2;">₹0.00</strong></div>
+            <div class="sp-kpi-pill net-box"><small>Net Grand Total</small><strong id="spSummaryGrandTotal">₹0.00</strong></div>
+          </div>
+
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="action-btn btn-secondary" onclick="spClearCurrentBill()">Clear</button>
+            <button type="button" class="action-btn btn-green" style="padding:8px 16px; font-size:12.5px;" onclick="spSavePurchaseInvoice()">✅ Save Purchase &amp; Update Stock</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- SCREEN 4: ITEM STOCK REGISTER -->
     <div id="screenItemRegister" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 style="margin:0; color:#164ea8;">📦 Item Stock Register (F4 Ledger)</h3>
+        <h3 style="margin:0; color:#164ea8;">📦 Stock Control — Item Stock Register (F4 Ledger)</h3>
         <button type="button" class="action-btn btn-secondary" onclick="window.print()">🖨️ Print Register</button>
       </div>
       <div style="display:grid; grid-template-columns: 2fr 130px 130px 100px; gap:8px; background:#fff; padding:8px; border:1px solid var(--border); border-radius:6px; margin-bottom:10px; align-items:flex-end;">
@@ -810,7 +1145,7 @@
     <!-- SCREEN 7: PARTY LEDGER STATEMENT -->
     <div id="screenLedger" style="display: none;">
       <div style="background:#ffffff; border:1px solid var(--border); padding:8px 12px; margin-bottom:8px; border-radius:6px;">
-        <div id="lblFirmName" style="font-size:15px;font-weight:800;color:#12345a;">DOORA MEDICAL STORE</div>
+        <div id="lblFirmName" style="font-size:15px;font-weight:800;color:#12345a;">-</div>
         <div id="lblFirmAddress" style="font-size:11.5px;color:#334155;margin-top:2px;">-</div>
         <div style="font-size:11.5px;color:#334155;margin-top:2px;">Mob: <span id="lblFirmMobile">-</span> | GSTIN: <span id="lblFirmGstin">-</span> | DL: <span id="lblFirmDl">-</span></div>
       </div>
@@ -892,7 +1227,7 @@
     <!-- SCREEN 10: B2CS SALE VIEW -->
     <div id="screenB2CS" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-        <h3 style="margin:0; color:#164ea8;">📊 B2CS Sale View (Retail Outward Supplies)</h3>
+        <h3 style="margin:0; color:#164ea8;">📊 B2CS SALE REPORT (Retail Outward Supplies)</h3>
         <div style="display:flex; gap:6px;">
           <button type="button" class="action-btn btn-green" onclick="exportB2CSCSV()">📥 Export B2CS CSV</button>
           <button type="button" class="action-btn btn-orange" onclick="window.print()">🖨️ Print</button>
@@ -930,8 +1265,66 @@
   <div class="bottom-status-bar">
     <div><span style="color:#4ade80;">●</span> <span id="footerDbStatus">Database Connected</span> &nbsp;|&nbsp; DHRUVA Billing ERP v2.5</div>
     <div style="font-style:italic; color:#fef08a;">Authorised MARG / DHRUVA ERP PARTNER</div>
-    <div>🛡️ Enter: Next | Esc: Back | F9: Pur/Sale Detail &nbsp;|&nbsp; F8 Sale | F9 Purchase</div>
+    <div>🛡️ Enter: Next | Esc: Back &nbsp;|&nbsp; Hotkeys: F8 Sale | F9 Purchase</div>
   </div>
+</div>
+
+
+<!-- SMART SALE BILL FROM PDF / PHOTO / JPEG / JPG WITH AUTO BATCH & EXPIRY FROM STOCK -->
+<div id="smartSaleImportModal" class="modal-overlay" style="z-index: 4200;">
+  <div class="modal-card" style="width:860px; max-width:96%;">
+    <div class="modal-head" style="background:#047857; padding:6px 12px; align-items:center; gap:10px;">
+      <span style="font-size:12.5px;">Smart Sale Bill — PDF / Photo / JPEG / JPG (Auto Batch &amp; Expiry)</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <label for="ssBillFileInput" class="action-btn btn-orange" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px; padding:4px 10px; font-size:11px; margin:0;">
+          <span>📁 Select PDF / Photo / JPEG / JPG</span>
+          <input type="file" id="ssBillFileInput" accept=".pdf,image/png,image/jpeg,image/jpg,image/webp" onchange="ssHandleFileUpload(event)" style="display:none;">
+        </label>
+        <span style="cursor:pointer; font-size:16px; line-height:1;" onclick="closeSmartSaleImportModal()">×</span>
+      </div>
+    </div>
+
+    <div style="padding:10px; display:flex; flex-direction:column; gap:8px; max-height:78vh; overflow-y:auto;">
+      <div id="ssStatusBar" style="display:none; padding:6px 10px; border-radius:6px; background:#f0f9ff; border:1px solid #7dd3fc; font-size:11.5px; font-weight:700; color:#0369a1;">
+        <span id="ssStatusText">Reading file...</span>
+      </div>
+
+      <div class="table-box" style="max-height:360px;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Item Name</th>
+              <th>Batch (Auto)</th>
+              <th>Expiry (Auto)</th>
+              <th class="num">Avail Pcs</th>
+              <th class="num">Qty</th>
+              <th class="num">Rate</th>
+              <th class="num">GST%</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="ssPreviewTbody">
+            <tr><td colspan="9" style="text-align:center; padding:16px; color:#64748b;">Upar <strong>Select PDF / Photo / JPEG / JPG</strong> button se file chunein.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; padding:8px 12px; background:#f1f5f9; border-top:1px solid #cbd5e1;">
+      <button type="button" class="action-btn btn-secondary" onclick="closeSmartSaleImportModal()">Cancel</button>
+      <button type="button" class="action-btn btn-green" onclick="ssApplyToSaleBillingGrid()">✅ Load into Sale Bill Grid</button>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING SEARCH POPUPS (POSITIONED DYNAMICALLY SO SINGLE-LINE GRID NEVER CLIPS THEM) -->
+<div id="partySearchPopup" class="search-popup" style="display: none;">
+  <table class="search-table"><thead><tr><th>Party Ledger Name</th><th>Group Category</th><th>Station</th><th>Closing Bal</th></tr></thead><tbody id="partySearchTableBody"></tbody></table>
+</div>
+
+<div id="searchPopup" class="search-popup" style="display: none;">
+  <table class="search-table"><thead><tr><th>Medicine Name</th><th>Category</th><th>Packing</th><th>Company</th><th>Rack</th><th>GST%</th><th>MRP</th><th class="num">Stock (Pcs)</th></tr></thead><tbody id="searchTableBody"></tbody></table>
 </div>
 
 <!-- MODALS -->
@@ -945,32 +1338,16 @@
   </div>
 </div>
 
-<!-- F9 4-TAB PURCHASE & SALE DETAILS MODAL -->
 <div id="f9ItemHistoryModal" class="modal-overlay">
   <div class="f9-modal-card">
-    <div class="f9-modal-head"><span id="f9ModalTitle">Item History (F9)</span><span style="cursor:pointer;" onclick="closeF9Modal()">×</span></div>
+    <div class="f9-modal-head"><span id="f9ModalTitle">Item History</span><span style="cursor:pointer;" onclick="closeF9Modal()">×</span></div>
     <div class="f9-tabs">
-      <button type="button" class="f9-tab active" data-pane="panePurParty" onclick="switchF9Tab(event, 'panePurParty')">1. Purchase to Party</button>
-      <button type="button" class="f9-tab" data-pane="paneAllPur" onclick="switchF9Tab(event, 'paneAllPur')">2. All Party Details</button>
-      <button type="button" class="f9-tab" data-pane="paneSalePatient" onclick="switchF9Tab(event, 'paneSalePatient')">3. Sale to Patient</button>
-      <button type="button" class="f9-tab" data-pane="paneAllSale" onclick="switchF9Tab(event, 'paneAllSale')">4. All Sale</button>
+      <button type="button" class="f9-tab active" onclick="switchF9Tab(event, 'panePurDetail')">Purchase Details</button>
+      <button type="button" class="f9-tab" onclick="switchF9Tab(event, 'paneSaleDetail')">Sale Detail</button>
     </div>
-    <div id="panePurParty" class="f9-content-pane active">
-      <table><thead><tr><th>Date</th><th>Bill No</th><th>Supplier / Party</th><th>Batch</th><th>Exp</th><th class="num">Qty</th><th class="num">Free</th><th class="num">Rate</th><th class="num">Disc%</th><th class="num">MRP</th><th class="num">Amount</th></tr></thead><tbody id="f9PurPartyBody"></tbody></table>
-    </div>
-    <div id="paneAllPur" class="f9-content-pane">
-      <table><thead><tr><th>Date</th><th>Bill No</th><th>Supplier / Party</th><th>Batch</th><th>Exp</th><th class="num">Qty</th><th class="num">Free</th><th class="num">Rate</th><th class="num">Disc%</th><th class="num">MRP</th><th class="num">Amount</th></tr></thead><tbody id="f9AllPurBody"></tbody></table>
-    </div>
-    <div id="paneSalePatient" class="f9-content-pane">
-      <table><thead><tr><th>Date</th><th>Bill No</th><th>Patient / Customer</th><th>Batch</th><th>Exp</th><th class="num">Qty</th><th class="num">Free</th><th class="num">Rate</th><th class="num">Disc%</th><th class="num">MRP</th><th class="num">Amount</th></tr></thead><tbody id="f9SalePatientBody"></tbody></table>
-    </div>
-    <div id="paneAllSale" class="f9-content-pane">
-      <table><thead><tr><th>Date</th><th>Bill No</th><th>Patient / Customer</th><th>Batch</th><th>Exp</th><th class="num">Qty</th><th class="num">Free</th><th class="num">Rate</th><th class="num">Disc%</th><th class="num">MRP</th><th class="num">Amount</th></tr></thead><tbody id="f9AllSaleBody"></tbody></table>
-    </div>
-    <div style="padding:8px 12px; background:#f1f5f9; display:flex; justify-content:space-between; align-items:center;">
-      <span style="font-size:11px; color:#475569;">Tip: Left/Right Arrow se tabs badlein, Esc/F9 se band karein.</span>
-      <button type="button" class="action-btn btn-secondary" onclick="closeF9Modal()">Close</button>
-    </div>
+    <div id="panePurDetail" class="f9-content-pane active"><table><thead><tr><th>Date</th><th>Bill No</th><th>Supplier</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody id="f9PurDetailBody"></tbody></table></div>
+    <div id="paneSaleDetail" class="f9-content-pane"><table><thead><tr><th>Date</th><th>Bill No</th><th>Customer</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody id="f9SaleDetailBody"></tbody></table></div>
+    <div style="padding:8px 12px; background:#f1f5f9; display:flex; justify-content:flex-end;"><button type="button" class="action-btn btn-secondary" onclick="closeF9Modal()">Close</button></div>
   </div>
 </div>
 
@@ -1001,6 +1378,7 @@
   <div class="modal-card" style="width:680px;">
     <div class="modal-head" id="itemModalHead"><span id="itemModalTitle">Create New Item Master (F2)</span><span style="cursor:pointer;" onclick="closeItemModal()">×</span></div>
     <input type="hidden" id="im_origName">
+    <input type="hidden" id="im_spRowIndex" value="">
     <div class="master-form-card">
       <div class="form-section-banner">Medicine &amp; Formulation Details</div>
       <div class="field-group" style="grid-column: span 2;"><label>Item / Medicine Description *</label><input type="text" id="im_name" class="im-nav"></div>
@@ -1022,6 +1400,16 @@
   </div>
 </div>
 
+<!-- SMART PURCHASE RAW TEXT MODAL -->
+<div id="spRawTextModal" class="modal-overlay">
+  <div class="modal-card" style="width:740px;">
+    <div class="modal-head"><span>Extracted Raw Text (PDF / OCR)</span><span style="cursor:pointer;" onclick="spToggleRawTextModal()">×</span></div>
+    <div style="padding:12px;">
+      <pre id="spRawTextContent" style="background:#0f172a; color:#67e8f9; padding:12px; border-radius:6px; font-size:11.5px; max-height:360px; overflow:auto; white-space:pre-wrap; font-family:Consolas,monospace; margin:0;"></pre>
+    </div>
+  </div>
+</div>
+
 <div id="subMasterModal" class="modal-overlay" style="z-index: 3500;">
   <div class="modal-card" style="width:380px;">
     <div class="modal-head"><span id="subModalTitle">New Sub Master</span><span style="cursor:pointer;" onclick="closeSubMaster()">×</span></div>
@@ -1035,12 +1423,12 @@
 
 <div id="resetModal" class="modal-overlay">
   <div class="modal-card" style="border-color:var(--danger); width:440px;">
-    <div class="modal-head" style="background:var(--danger);"><span>⚠️ Purge ERP Database Records</span><span style="cursor:pointer;" onclick="closeResetModal()">×</span></div>
+    <div class="modal-head" style="background:var(--danger);"><span>⚠️ Restore / Purge ERP Database Records</span><span style="cursor:pointer;" onclick="closeResetModal()">×</span></div>
     <div style="padding:12px; display:flex; flex-direction:column; gap:8px;">
       <label><input type="radio" name="resetMode" value="transactions" checked=""> <strong>Clear Invoices &amp; Vouchers Only</strong></label>
-      <label><input type="radio" name="resetMode" value="factory"> <strong style="color:var(--danger);">Full Factory Reset</strong></label>
+      <label><input type="radio" name="resetMode" value="factory"> <strong style="color:var(--danger);">Full Factory Restore / Reset</strong></label>
       <div><label style="font-size:10px; font-weight:bold;">Confirm karne ke liye <span style="color:var(--danger);">RESET</span> type karein:</label><input type="text" id="confirmText" placeholder="RESET"></div>
-      <div style="display:flex; justify-content:flex-end; gap:6px;"><button type="button" class="action-btn btn-secondary" onclick="closeResetModal()">Cancel</button><button type="button" class="action-btn btn-danger" onclick="executePurge()">Execute Delete</button></div>
+      <div style="display:flex; justify-content:flex-end; gap:6px;"><button type="button" class="action-btn btn-secondary" onclick="closeResetModal()">Cancel</button><button type="button" class="action-btn btn-danger" onclick="executePurge()">Execute Restore</button></div>
     </div>
   </div>
 </div>
@@ -1085,6 +1473,10 @@
 </div>
 
 <script>
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
   let activeBillType = 'Sale';
   let activeVchType = 'Payment';
   let activeItemObj = null;
@@ -1106,8 +1498,9 @@
     }
   }
 
+  let allFirmsListDB = JSON.parse(localStorage.getItem('erp_all_firms_list') || '[]');
   let firmDetailsDB = JSON.parse(localStorage.getItem('erp_firm_details') || 'null') || {
-    name: 'DOORA MEDICAL STORE', address: 'PUSHPANJALI HOSPITAL DELHI GATE AGRA', dl: '', mobile: '', gstin: '09AAJFG4160G1ZE'
+    name: '', address: '', dl: '', mobile: '', gstin: ''
   };
 
   function updateLiveClock() {
@@ -1122,29 +1515,79 @@
 
   function applyFirmDetailsToUI() {
     const d = firmDetailsDB || {};
+    const storeName = (d.name || '').trim() || 'Select Medical Store';
+    const nameEl = document.getElementById('hdrStoreName');
+    const selEl = document.getElementById('hdrStoreSelect');
+
+    if (Array.isArray(allFirmsListDB) && allFirmsListDB.length > 1 && selEl) {
+      if (nameEl) nameEl.style.display = 'none';
+      selEl.style.display = 'inline-block';
+      selEl.innerHTML = allFirmsListDB.map((f, idx) =>
+        `<option value="${idx}" ${f.name === d.name ? 'selected' : ''}>${spEscapeHtml(f.name)}</option>`
+      ).join('');
+    } else {
+      if (selEl) selEl.style.display = 'none';
+      if (nameEl) {
+        nameEl.style.display = 'inline-block';
+        nameEl.textContent = storeName;
+      }
+    }
+
     const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value || '-'; };
-    set('hdrStoreName', d.name || 'DOORA MEDICAL STORE');
-    set('lblFirmName', d.name || 'DOORA MEDICAL STORE');
+    set('lblFirmName', storeName);
     set('lblFirmAddress', d.address);
     set('lblFirmMobile', d.mobile);
     set('lblFirmGstin', d.gstin);
     set('lblFirmDl', d.dl);
   }
 
-  function parseFirmDetailRows(rows) {
-    if (!Array.isArray(rows) || rows.length < 2) return null;
-    const row = rows[1] || [];
-    const value = (v) => String(v == null ? '' : v).trim();
-    const firm = { name: value(row[0]), address: value(row[1]), dl: value(row[2]), mobile: value(row[3]), gstin: value(row[4]) };
-    return firm.name || firm.address || firm.mobile || firm.gstin || firm.dl ? firm : null;
+  function onHeaderStoreChange(idxStr) {
+    const idx = parseInt(idxStr, 10);
+    if (!isNaN(idx) && allFirmsListDB[idx]) {
+      firmDetailsDB = allFirmsListDB[idx];
+      localStorage.setItem('erp_firm_details', JSON.stringify(firmDetailsDB));
+      applyFirmDetailsToUI();
+      if (currentActiveScreen === 'ledger') renderPartyLedger();
+      if (currentActiveScreen === 'gst1') renderGst1MargSummary();
+      if (currentActiveScreen === 'reports') refreshActiveFinancialReport();
+    }
   }
 
-  let categoriesDB = JSON.parse(localStorage.getItem('erp_categories')) || ['Tablet', 'Syrup', 'Capsule', 'Injection', 'Drops', 'Ointment', 'Suspension'];
-  let companiesDB = JSON.parse(localStorage.getItem('erp_companies')) || ['Abbott Healthcare', 'Micro Labs', 'Alembic', 'Cipla', 'Mankind', 'Sun Pharma', 'Alkem'];
+  function parseAllFirmDetailRows(rows) {
+    if (!Array.isArray(rows) || rows.length < 2) return [];
+    const headers = (rows[0] || []).map(h => String(h || '').trim().toLowerCase());
+    const findCol = (patterns, fallbackIdx) => {
+      const idx = headers.findIndex(h => patterns.some(p => h.includes(p)));
+      return idx >= 0 ? idx : fallbackIdx;
+    };
+
+    const nameIdx = findCol(['firm', 'store', 'name'], 0);
+    const addrIdx = findCol(['addr', 'address'], 1);
+    const dlIdx = findCol(['dl', 'lic', 'licence'], 2);
+    const mobIdx = findCol(['mob', 'contect', 'contact', 'phone'], 3);
+    const gstIdx = findCol(['gst'], 4);
+
+    return rows.slice(1).map(row => {
+      const val = (i) => String((row && row[i] != null) ? row[i] : '').trim();
+      return {
+        name: val(nameIdx),
+        address: val(addrIdx),
+        dl: val(dlIdx),
+        mobile: val(mobIdx),
+        gstin: val(gstIdx)
+      };
+    }).filter(f => f.name || f.address || f.mobile || f.gstin || f.dl);
+  }
+
+  let categoriesDB = JSON.parse(localStorage.getItem('erp_categories')) || ['Tablet', 'Syrup', 'Capsule', 'Injection', 'Drops', 'Ointment', 'Suspension', 'Surgical'];
+  let companiesDB = JSON.parse(localStorage.getItem('erp_companies')) || ['Abbott Healthcare', 'Micro Labs', 'Alembic', 'Cipla', 'Mankind', 'Sun Pharma', 'Alkem', 'BD Disposables'];
   let hsnsDB = JSON.parse(localStorage.getItem('erp_hsns')) || [
     { code: '3004', desc: 'Medicaments for Therapeutic or Prophylactic' },
     { code: '3003', desc: 'Medicaments containing other products' },
+    { code: '3005', desc: 'Wadding, gauze, bandages' },
     { code: '3006', desc: 'Pharmaceutical goods' },
+    { code: '4819', desc: 'Packing & Surgical Gloves' },
+    { code: '6210', desc: 'Surgical Caps & Masks' },
     { code: '9018', desc: 'Medical and Surgical Instruments' }
   ];
   let gstSlabsDB = JSON.parse(localStorage.getItem('erp_gst_slabs')) || [0, 5, 12, 18, 28];
@@ -1164,7 +1607,6 @@
   renderFinancialYearOptions();
 
   const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzgupl1FFL8JbukEdHCi0lPZu7ZSiQywHwQaVrhgYTdElyfBIMXP65yJYPTqvHzALpbig/exec";
-
 
   function setCloudStatus(text, bg) {
     const badge = document.getElementById('cloudSyncBadge');
@@ -1199,13 +1641,17 @@
   async function loadERPFromGoogleSheet(showAlert = false) {
     setCloudStatus("🔄 LOADING SHEET...", "#0284c7");
     try {
-      const [gLedgers, gInv, gBills, gFinancialYears, gFirmDetails] = await Promise.all([
+      const [gLedgers, gInv, gBills, gFinancialYears] = await Promise.all([
         pullFromGoogleSheet("Ledgers"),
         pullFromGoogleSheet("Inventory"),
         pullFromGoogleSheet("Bills"),
-        pullFromGoogleSheet("FinancialYears"),
-        pullFromGoogleSheet("Firm Details")
+        pullFromGoogleSheet("FinancialYears")
       ]);
+
+      let gFirmDetails = await pullFromGoogleSheet("Firm Details");
+      if (!Array.isArray(gFirmDetails) || gFirmDetails.length < 2) {
+        gFirmDetails = await pullFromGoogleSheet("Firm_details");
+      }
 
       let updated = false;
       if (Array.isArray(gLedgers) && gLedgers.length > 1) {
@@ -1267,14 +1713,19 @@
         }
       }
 
-      const firmFromSheet = parseFirmDetailRows(gFirmDetails);
-      if (firmFromSheet) {
-        firmDetailsDB = firmFromSheet;
+      const parsedFirms = parseAllFirmDetailRows(gFirmDetails);
+      if (parsedFirms.length > 0) {
+        allFirmsListDB = parsedFirms;
+        localStorage.setItem('erp_all_firms_list', JSON.stringify(allFirmsListDB));
+        const matchedSaved = parsedFirms.find(f => f.name === firmDetailsDB.name);
+        firmDetailsDB = matchedSaved || parsedFirms[0];
         localStorage.setItem('erp_firm_details', JSON.stringify(firmDetailsDB));
+        updated = true;
       }
 
       applyFirmDetailsToUI();
       renderFinancialYearOptions();
+      spPopulatePartyDropdown();
       setCloudStatus("☁️ SHEET CONNECTED", "#047857");
       refreshDashboard();
       if (showAlert) alert(updated ? "✅ Google Sheet se latest data sync ho gaya!" : "ℹ️ Local data hi latest hai.");
@@ -1450,10 +1901,38 @@
     });
   }
 
+  function setActiveSidebarBtn(btnId) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const target = document.getElementById(btnId);
+    if (target) target.classList.add('active');
+  }
+
+  function hideAllPopups() {
+    const p1 = document.getElementById('partySearchPopup');
+    const p2 = document.getElementById('searchPopup');
+    if (p1) p1.style.display = 'none';
+    if (p2) p2.style.display = 'none';
+  }
+
+  function positionPopupBelowInput(popupEl, inputEl) {
+    if (!popupEl || !inputEl) return;
+    const rect = inputEl.getBoundingClientRect();
+    popupEl.style.left = Math.max(8, rect.left) + 'px';
+    popupEl.style.top = (rect.bottom + 2) + 'px';
+    popupEl.style.width = Math.max(rect.width, 520) + 'px';
+    popupEl.style.display = 'block';
+  }
+
+  function setSidebarMenuVisible(visible) {
+    const container = document.querySelector('.erp-container');
+    if (container) container.classList.toggle('menu-hidden', !visible);
+  }
+
   function showScreen(screen) {
     currentActiveScreen = screen;
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    ['screenDash', 'screenGateway', 'screenBilling', 'screenVoucher', 'screenReports', 'screenLedger', 'screenGst1', 'screenImport', 'screenItemRegister', 'screenB2CS'].forEach(id => {
+    hideAllPopups();
+    setSidebarMenuVisible(screen === 'dash');
+    ['screenDash', 'screenGateway', 'screenBilling', 'screenSmartPurchase', 'screenVoucher', 'screenReports', 'screenLedger', 'screenGst1', 'screenImport', 'screenItemRegister', 'screenB2CS'].forEach(id => {
       const el = document.getElementById(id); if (el) el.style.display = 'none';
     });
 
@@ -1464,25 +1943,790 @@
 
     if (screen === 'dash') {
       document.getElementById('screenDash').style.display = 'block';
-      document.querySelectorAll('.nav-btn')[0].classList.add('active');
+      setActiveSidebarBtn('navBtnDash');
     } else if (screen === 'gateway') {
       document.getElementById('screenGateway').style.display = 'flex';
+      setActiveSidebarBtn('navBtnGateway');
     } else if (screen === 'billing') {
       document.getElementById('screenBilling').style.display = 'block';
+      setActiveSidebarBtn(activeBillType === 'Purchase' ? 'navBtnPurManual' : 'navBtnSale');
+    } else if (screen === 'smartPurchase') {
+      document.getElementById('screenSmartPurchase').style.display = 'block';
+      setActiveSidebarBtn('navBtnPurSmart');
     } else if (screen === 'voucher') {
       document.getElementById('screenVoucher').style.display = 'block';
+      setActiveSidebarBtn('navBtnVoucher');
       setTimeout(() => document.getElementById('accVchDate').focus(), 40);
     } else if (screen === 'reports') {
       document.getElementById('screenReports').style.display = 'block';
     } else if (screen === 'ledger') {
       document.getElementById('screenLedger').style.display = 'block';
+      setActiveSidebarBtn('navBtnLedger');
       initializePartyLedgerScreen();
       setTimeout(() => document.getElementById('selLedgerParty').focus(), 40);
     } else if (screen === 'gst1') {
       document.getElementById('screenGst1').style.display = 'block';
+      setActiveSidebarBtn('navBtnGstr1');
     } else if (screen === 'import') {
       document.getElementById('screenImport').style.display = 'block';
+      setActiveSidebarBtn('navBtnImport');
     }
+  }
+
+  /* =========================================================================
+     SMART PURCHASE (PDF, IMAGE, PHOTO) MODULE — INTEGRATED WITH DHRUVA ERP
+     ========================================================================= */
+  let spImportRows = [];
+  let spLastExtractedRawText = '';
+
+  function openSmartPurchaseScreen() {
+    showScreen('smartPurchase');
+    spPopulatePartyDropdown();
+    const dateEl = document.getElementById('spPurchaseDate');
+    if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().split('T')[0];
+    spRefreshMatchesAgainstInventory();
+    spRenderPurchaseTable();
+  }
+
+  function spPopulatePartyDropdown(selectedName = '') {
+    const select = document.getElementById('spPurchaseParty');
+    if (!select) return;
+    const prevVal = selectedName || select.value;
+    const suppliers = ledgersDB.filter(l => /creditor|sundry/i.test(l.group || ''));
+    const listToUse = suppliers.length ? suppliers : ledgersDB;
+    select.innerHTML = '<option value="">-- Select Purchase Party Manually --</option>' +
+      listToUse.map(p => `<option value="${spEscapeHtml(p.name)}" ${p.name === prevVal ? 'selected' : ''}>${spEscapeHtml(p.name)}${p.gstin ? ' (' + spEscapeHtml(p.gstin) + ')' : ''}</option>`).join('');
+  }
+
+  function spHandleFileUpload(event) {
+    const file = event.target.files[0];
+    if (file) spProcessUploadedFile(file);
+    event.target.value = '';
+  }
+
+  async function spProcessUploadedFile(file) {
+    const statusBar = document.getElementById('spExtractionStatusBar');
+    const spinner = document.getElementById('spExtractionSpinner');
+    const titleEl = document.getElementById('spExtractionStatusTitle');
+    const subEl = document.getElementById('spExtractionStatusSub');
+    const rawBtn = document.getElementById('spViewRawTextBtn');
+
+    statusBar.style.display = 'flex';
+    spinner.style.display = 'block';
+    rawBtn.style.display = 'none';
+    titleEl.textContent = `Processing "${file.name}"...`;
+
+    try {
+      let extractedText = '';
+      let parsedItems = [];
+
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        subEl.textContent = 'Mapping PDF X-coordinates & extracting aligned columns...';
+        const pdfResult = await spExtractStructuredFromPDF(file);
+        extractedText = pdfResult.rawText;
+        parsedItems = pdfResult.items.length > 0 ? pdfResult.items : spParseMedicalInvoiceText(extractedText);
+      } else if (file.type.startsWith('image/')) {
+        subEl.textContent = 'Running OCR & column-anchored alignment on image/photo...';
+        const ocrResult = await spExtractStructuredFromImage(file, (p) => {
+          subEl.textContent = `OCR Scanning: ${Math.round(p * 100)}%...`;
+        });
+        extractedText = ocrResult.rawText;
+        parsedItems = ocrResult.items.length > 0 ? ocrResult.items : spParseMedicalInvoiceText(extractedText);
+      } else {
+        throw new Error('Please upload a PDF, Image, or Photo (.pdf, .jpg, .png, .webp) file.');
+      }
+
+      spLastExtractedRawText = extractedText;
+      document.getElementById('spRawTextContent').textContent = extractedText || '(No readable text detected)';
+      rawBtn.style.display = 'inline-block';
+      spinner.style.display = 'none';
+
+      if (parsedItems.length === 0) {
+        titleEl.textContent = `"${file.name}" scanned — table rows auto-detect nahi hue.`;
+        subEl.textContent = 'Raw Text check karein ya item rows edit/add karein.';
+        spShowToast('Could not auto-detect invoice rows. Check Raw Text.', 'warning');
+        return;
+      }
+
+      spIngestExtractedItems(parsedItems);
+      titleEl.textContent = `Extracted ${parsedItems.length} items from "${file.name}" (Zero-Shift Aligned)`;
+      subEl.textContent = 'GST%, HSN, Qty, Free, Rate, N.Rate, Amount, Dis%, MRP, Batch & Exp exact columns me map ho gaye hain.';
+      spShowToast(`${parsedItems.length} items imported cleanly with zero column shift!`, 'success');
+    } catch (err) {
+      spinner.style.display = 'none';
+      titleEl.textContent = 'Extraction Error';
+      subEl.textContent = err.message;
+      spShowToast(err.message, 'error');
+    }
+  }
+
+  async function spExtractStructuredFromPDF(file) {
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    let fullText = '';
+    const allAlignedItems = [];
+
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      const page = await pdf.getPage(pageNum);
+      const textContent = await page.getTextContent();
+      const linesMap = {};
+
+      textContent.items.forEach(item => {
+        const str = (item.str || '').trim();
+        if (!str) return;
+        const y = Math.round(item.transform[5] / 4) * 4;
+        if (!linesMap[y]) linesMap[y] = [];
+        linesMap[y].push({ x: item.transform[4], width: item.width || (str.length * 4), str });
+      });
+
+      const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
+      let columnAnchors = null;
+
+      sortedYs.forEach(y => {
+        const rowTokens = linesMap[y].sort((a, b) => a.x - b.x);
+        const lineStr = rowTokens.map(t => t.str).join(' ');
+        fullText += lineStr + '\n';
+
+        if (/item\s*name/i.test(lineStr) && (/hsn/i.test(lineStr) || /rate/i.test(lineStr))) {
+          columnAnchors = spDetectColumnXAnchors(rowTokens);
+          return;
+        }
+
+        if (columnAnchors) {
+          if (/bank\s*details|total|grand\s*total|sub\s*total|ifsc|authorised/i.test(lineStr)) {
+            columnAnchors = null;
+            return;
+          }
+          const mappedRow = spMapTokensToColumnAnchors(rowTokens, columnAnchors);
+          if (mappedRow) allAlignedItems.push(mappedRow);
+        }
+      });
+    }
+
+    return { rawText: fullText, items: allAlignedItems };
+  }
+
+  function spDetectColumnXAnchors(headerTokens) {
+    const colDefs = [
+      { key: 'name', regex: /^item/i },
+      { key: 'pack', regex: /^pack/i },
+      { key: 'gst', regex: /^gst/i },
+      { key: 'hsn', regex: /^hsn/i },
+      { key: 'qty', regex: /^qty/i },
+      { key: 'free', regex: /^free/i },
+      { key: 'rate', regex: /^rate$/i },
+      { key: 'nRate', regex: /^n\.?\s*rate/i },
+      { key: 'amount', regex: /^amount|^amt/i },
+      { key: 'dis', regex: /^dis/i },
+      { key: 'mrp', regex: /^m\.?\s*r\.?\s*p/i },
+      { key: 'batch', regex: /^batch/i },
+      { key: 'expiry', regex: /^exp/i }
+    ];
+
+    const found = [];
+    headerTokens.forEach(tok => {
+      const clean = tok.str.replace(/[:.]/g, '').trim();
+      for (const def of colDefs) {
+        if (def.regex.test(tok.str) || def.regex.test(clean)) {
+          if (!found.some(f => f.key === def.key)) {
+            found.push({ key: def.key, centerX: tok.x + (tok.width / 2), startX: tok.x });
+          }
+          break;
+        }
+      }
+    });
+
+    if (found.length < 6) return null;
+    found.sort((a, b) => a.centerX - b.centerX);
+
+    return found.map((col, idx) => {
+      const prev = found[idx - 1];
+      const next = found[idx + 1];
+      const minX = idx === 0 ? -Infinity : (prev.centerX + col.centerX) / 2;
+      const maxX = idx === found.length - 1 ? Infinity : (col.centerX + next.centerX) / 2;
+      return { key: col.key, minX, maxX };
+    });
+  }
+
+  function spMapTokensToColumnAnchors(rowTokens, anchors) {
+    const buckets = { name: [], pack: [], gst: [], hsn: [], qty: [], free: [], rate: [], nRate: [], amount: [], dis: [], mrp: [], batch: [], expiry: [] };
+
+    rowTokens.forEach(tok => {
+      const mergedMatch = tok.str.match(/^(\d+\.\d{2})([A-Za-z0-9\-]{3,})$/);
+      if (mergedMatch) {
+        buckets.mrp.push(mergedMatch[1]);
+        buckets.batch.push(mergedMatch[2]);
+        return;
+      }
+      const midX = tok.x + (tok.width / 2);
+      const anchor = anchors.find(a => midX >= a.minX && midX < a.maxX);
+      if (anchor && buckets[anchor.key]) buckets[anchor.key].push(tok.str);
+    });
+
+    const name = buckets.name.join(' ').trim();
+    if (!name || name.length < 2) return null;
+
+    const gst = parseFloat(buckets.gst.join('')) || 0;
+    const hsn = buckets.hsn.join('').replace(/[^0-9]/g, '');
+    const qty = parseFloat(buckets.qty.join('')) || 0;
+    const free = parseFloat(buckets.free.join('')) || 0;
+    const rate = parseFloat(buckets.rate.join('')) || 0;
+    const nRate = parseFloat(buckets.nRate.join('')) || 0;
+    const amount = parseFloat(buckets.amount.join('')) || 0;
+    const dis = parseFloat(buckets.dis.join('')) || 0;
+    const mrp = parseFloat(buckets.mrp.join('')) || 0;
+    const batch = buckets.batch.join('').trim();
+    const expiry = buckets.expiry.join('').trim();
+
+    if (!hsn && rate === 0 && amount === 0) return null;
+
+    return spNormalizeAndValidateRow({ name, pack: buckets.pack.join('').trim() || '1*1', gst, hsn, qty: qty || 1, free, rate, nRate, amount, dis, mrp, batch, expiry });
+  }
+
+  async function spExtractStructuredFromImage(file, onProgress) {
+    const worker = await Tesseract.createWorker('eng', 1, {
+      logger: m => { if (m.status === 'recognizing text' && onProgress) onProgress(m.progress); }
+    });
+    const { data } = await worker.recognize(file);
+    await worker.terminate();
+    const rawText = data.text || '';
+    return { rawText, items: spParseMedicalInvoiceText(rawText) };
+  }
+
+  function spParseMedicalInvoiceText(rawText) {
+    const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 5);
+    const extracted = [];
+    for (const rawLine of lines) {
+      if (/item\s*name|pack|gst%|hsn|total|bank\s*details|ifsc|p\.o\.no|sanjay\s*place/i.test(rawLine)) continue;
+      const parsed = spParseSingleInvoiceLineAnchored(rawLine);
+      if (parsed) extracted.push(parsed);
+    }
+    return extracted;
+  }
+
+  function spParseSingleInvoiceLineAnchored(line) {
+    let normalized = line
+      .replace(/\|/g, ' ')
+      .replace(/\b(\d+\*\d+)(\d+\.\d{2})\b/g, '$1 $2')
+      .replace(/\b(\d+\.\d{2})([A-Za-z0-9\-]{3,})\b/g, '$1 $2')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const tokens = normalized.split(' ');
+    if (tokens.length < 6) return null;
+
+    const validGstSlabs = new Set([0, 3, 5, 12, 18, 28]);
+    let hsnIndex = -1;
+
+    for (let i = 1; i < tokens.length - 3; i++) {
+      const tok = tokens[i];
+      if (/^\d{4,8}$/.test(tok)) {
+        const prevVal = parseFloat(tokens[i - 1]);
+        const nextTok = tokens[i + 1];
+        if (!isNaN(prevVal) && validGstSlabs.has(prevVal) && /^\d+(\.\d+)?$/.test(nextTok)) {
+          hsnIndex = i;
+          break;
+        }
+      }
+    }
+
+    if (hsnIndex === -1) return null;
+
+    const gstIndex = hsnIndex - 1;
+    const gst = parseFloat(tokens[gstIndex]) || 0;
+    const hsn = tokens[hsnIndex];
+
+    let nameEndIndex = gstIndex;
+    let pack = '1*1';
+    if (gstIndex - 1 >= 1 && /^\d+\s*\*\s*\d+$/.test(tokens[gstIndex - 1])) {
+      pack = tokens[gstIndex - 1];
+      nameEndIndex = gstIndex - 1;
+    }
+
+    const name = tokens.slice(0, nameEndIndex).join(' ').trim();
+    if (!name) return null;
+
+    const rightTokens = tokens.slice(hsnIndex + 1);
+    if (rightTokens.length < 4) return null;
+
+    let expiry = '';
+    const expiryRegex = /^(0?[1-9]|1[0-2])[\/\-](\d{2}|\d{4})$/;
+    if (rightTokens.length > 0 && expiryRegex.test(rightTokens[rightTokens.length - 1])) {
+      expiry = rightTokens.pop();
+    }
+
+    let batch = '';
+    if (rightTokens.length > 0) {
+      const lastTok = rightTokens[rightTokens.length - 1];
+      if (/[A-Za-z]/.test(lastTok)) batch = rightTokens.pop();
+      else if (/^\d+$/.test(lastTok) && rightTokens.length >= 7) batch = rightTokens.pop();
+    }
+
+    const nums = rightTokens.map(t => parseFloat(t));
+    if (nums.some(n => isNaN(n))) return null;
+
+    let qty = nums[0] ?? 1, free = 0, rate = 0, nRate = 0, amount = 0, dis = 0, mrp = 0;
+
+    if (nums.length >= 7) {
+      [qty, free, rate, nRate, amount, dis, mrp] = nums;
+    } else if (nums.length === 6) {
+      if (Math.abs(nums[0] * nums[2] - nums[4]) <= 1.0) {
+        [qty, free, rate, nRate, amount, dis] = nums;
+        mrp = 0;
+      } else if (Math.abs(nums[0] * nums[1] - nums[3]) <= 1.0) {
+        qty = nums[0]; free = 0; rate = nums[1]; nRate = nums[2]; amount = nums[3]; dis = nums[4]; mrp = nums[5];
+      } else {
+        [qty, free, rate, nRate, amount, dis] = nums;
+      }
+    } else if (nums.length === 5) {
+      [qty, free, rate, nRate, amount] = nums;
+    } else if (nums.length === 4) {
+      qty = nums[0]; free = 0; rate = nums[1]; nRate = nums[2]; amount = nums[3];
+    } else {
+      return null;
+    }
+
+    return spNormalizeAndValidateRow({ name, pack, gst, hsn, qty, free, rate, nRate, amount, dis, mrp, batch, expiry });
+  }
+
+  function spNormalizeAndValidateRow(row) {
+    const qty = Number(row.qty) || 1;
+    const free = Number(row.free) || 0;
+    const gst = Number(row.gst) || 0;
+    const dis = Number(row.dis) || 0;
+    const rate = Number(row.rate) || 0;
+    const discountedRate = rate * (1 - dis / 100);
+
+    const expectedAmount = +(qty * discountedRate).toFixed(2);
+    const expectedNRate = +(discountedRate * (1 + gst / 100)).toFixed(2);
+
+    const amount = (row.amount && Math.abs(row.amount - expectedAmount) <= 1.5) ? +Number(row.amount).toFixed(2) : expectedAmount;
+    const nRate = (row.nRate && Math.abs(row.nRate - expectedNRate) <= 0.5) ? +Number(row.nRate).toFixed(2) : expectedNRate;
+
+    return {
+      name: row.name, pack: row.pack || '1*1', gst, hsn: row.hsn || '',
+      qty, free, rate, nRate, amount, dis,
+      mrp: +Number(row.mrp || 0).toFixed(2), batch: row.batch || '', expiry: row.expiry || ''
+    };
+  }
+
+  function spFindMatchingInventoryItem(extractedName) {
+    const clean = String(extractedName || '').toLowerCase().trim();
+    return inventoryDB.find(m => String(m.name || '').toLowerCase().trim() === clean) || null;
+  }
+
+  function spRefreshMatchesAgainstInventory() {
+    spImportRows.forEach(row => {
+      const matched = spFindMatchingInventoryItem(row.extractedName);
+      row.isMatched = !!matched;
+      row.masterItemName = matched ? matched.name : row.extractedName;
+    });
+  }
+
+  function spIngestExtractedItems(items) {
+    spImportRows = items.map((item, idx) => {
+      const matched = spFindMatchingInventoryItem(item.name);
+      const rate = parseFloat(item.rate) || 0;
+      const gst = parseFloat(item.gst) || 0;
+      const qty = parseFloat(item.qty) || 1;
+      const dis = parseFloat(item.dis) || 0;
+      const discountedRate = rate * (1 - dis / 100);
+      const nRate = item.nRate !== undefined ? parseFloat(item.nRate) : +(discountedRate * (1 + gst / 100)).toFixed(2);
+      const amount = item.amount !== undefined ? parseFloat(item.amount) : +(qty * discountedRate).toFixed(2);
+
+      return {
+        id: 'sprow_' + Date.now() + '_' + idx,
+        extractedName: item.name,
+        masterItemName: matched ? matched.name : item.name,
+        isMatched: !!matched,
+        mode: 'auto',
+        pack: item.pack || '1*1',
+        gst,
+        hsn: item.hsn || '3004',
+        qty,
+        free: parseFloat(item.free) || 0,
+        rate,
+        nRate,
+        amount,
+        dis,
+        mrp: parseFloat(item.mrp) || 0,
+        batch: item.batch || '',
+        expiry: item.expiry || ''
+      };
+    });
+    spRenderPurchaseTable();
+  }
+
+  function spParseConvQty(packStr) {
+    const m = String(packStr || '').match(/\*\s*(\d+)/);
+    return m ? (parseInt(m[1], 10) || 1) : 1;
+  }
+
+  function spAutoCreateMasterItem(rowIndex) {
+    const row = spImportRows[rowIndex];
+    if (!row) return;
+    if (!spFindMatchingInventoryItem(row.extractedName)) {
+      inventoryDB.push({
+        name: row.extractedName,
+        category: 'Surgical',
+        company: '',
+        packing: row.pack || '1*1',
+        convQty: spParseConvQty(row.pack),
+        rack: '',
+        hsn: row.hsn || '3004',
+        gst: Number(row.gst) || 5,
+        purRate: Number(row.rate) || 0,
+        mrp: Number(row.mrp) || 0,
+        batches: []
+      });
+      syncStorage();
+    }
+    row.masterItemName = row.extractedName;
+    row.isMatched = true;
+    spRenderPurchaseTable();
+    spShowToast(`Auto-Created "${row.extractedName}" in DHRUVA Item Master!`, 'success');
+  }
+
+  function spAutoCreateAllUnmatched() {
+    let count = 0;
+    spImportRows.forEach(row => {
+      if (!row.isMatched) {
+        if (!spFindMatchingInventoryItem(row.extractedName)) {
+          inventoryDB.push({
+            name: row.extractedName,
+            category: 'Surgical',
+            company: '',
+            packing: row.pack || '1*1',
+            convQty: spParseConvQty(row.pack),
+            rack: '',
+            hsn: row.hsn || '3004',
+            gst: Number(row.gst) || 5,
+            purRate: Number(row.rate) || 0,
+            mrp: Number(row.mrp) || 0,
+            batches: []
+          });
+          count++;
+        }
+        row.masterItemName = row.extractedName;
+        row.isMatched = true;
+      }
+    });
+    syncStorage();
+    spRenderPurchaseTable();
+    spShowToast(`${count} missing item(s) Auto-Created in DHRUVA Item Master!`, 'success');
+  }
+
+  function spOpenManualCreateModal(rowIndex) {
+    const row = spImportRows[rowIndex];
+    if (!row) return;
+    populateItemMasterDropdowns();
+    document.getElementById('im_spRowIndex').value = String(rowIndex);
+    document.getElementById('im_name').value = row.extractedName;
+    document.getElementById('im_packing').value = row.pack || '1*1';
+    document.getElementById('im_convQty').value = spParseConvQty(row.pack);
+    document.getElementById('im_purRate').value = Number(row.rate).toFixed(2);
+    document.getElementById('im_mrp').value = Number(row.mrp).toFixed(2);
+    const gstSel = document.getElementById('im_gst');
+    if (gstSel) gstSel.value = String(Math.round(row.gst));
+    document.getElementById('itemMasterModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('im_name').focus(), 40);
+  }
+
+  function spMapRowToExistingMaster(rowIndex, itemName) {
+    const row = spImportRows[rowIndex];
+    if (!row) return;
+    const mItem = spFindMatchingInventoryItem(itemName);
+    if (mItem) {
+      row.masterItemName = mItem.name;
+      row.extractedName = mItem.name;
+      row.isMatched = true;
+      spRenderPurchaseTable();
+    }
+  }
+
+  function spSetRowMode(rowIndex, mode) {
+    const row = spImportRows[rowIndex];
+    if (!row) return;
+    row.mode = mode;
+    if (mode === 'auto') spRecalculateRow(rowIndex);
+    spRenderPurchaseTable();
+  }
+
+  function spUpdateRowField(rowIndex, field, value) {
+    const row = spImportRows[rowIndex];
+    if (!row) return;
+
+    const stringFields = ['extractedName', 'pack', 'hsn', 'batch', 'expiry'];
+    if (stringFields.includes(field)) {
+      row[field] = value;
+      if (field === 'extractedName') {
+        const matched = spFindMatchingInventoryItem(value);
+        row.isMatched = !!matched;
+        row.masterItemName = matched ? matched.name : value;
+        spRenderPurchaseTable();
+      }
+      return;
+    }
+
+    row[field] = parseFloat(value) || 0;
+    if (field !== 'nRate' && field !== 'amount') spRecalculateRow(rowIndex);
+    spRenderPurchaseTable();
+  }
+
+  function spRecalculateRow(rowIndex) {
+    const row = spImportRows[rowIndex];
+    if (!row) return;
+    const discountedRate = row.rate * (1 - (row.dis || 0) / 100);
+    row.nRate = +(discountedRate * (1 + (row.gst || 0) / 100)).toFixed(2);
+    row.amount = +(row.qty * discountedRate).toFixed(2);
+  }
+
+  function spRenderPurchaseTable() {
+    const tbody = document.getElementById('spPurchaseItemsTbody');
+    const emptyState = document.getElementById('spEmptyPlaceholder');
+    const unmatchedBar = document.getElementById('spUnmatchedAlertBar');
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+    if (spImportRows.length === 0) {
+      emptyState.style.display = 'block';
+      unmatchedBar.style.display = 'none';
+      spUpdateInvoiceSummary();
+      return;
+    }
+
+    emptyState.style.display = 'none';
+    const unmatchedCount = spImportRows.filter(r => !r.isMatched).length;
+    if (unmatchedCount > 0) {
+      unmatchedBar.style.display = 'flex';
+      document.getElementById('spUnmatchedCountText').textContent = `${unmatchedCount} Item(s) Not Found in Item Master`;
+    } else {
+      unmatchedBar.style.display = 'none';
+    }
+
+    spImportRows.forEach((row, index) => {
+      const isAuto = row.mode === 'auto';
+      const roAttr = isAuto ? 'readonly' : '';
+      const cellClass = isAuto ? 'sp-cell-input sp-cell-auto' : 'sp-cell-input sp-cell-manual';
+
+      let itemNameCellHtml = '';
+      if (row.isMatched) {
+        if (isAuto) {
+          itemNameCellHtml = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+              <strong style="color:#0f172a;">${spEscapeHtml(row.masterItemName)}</strong>
+              <span style="font-size:9.5px; font-weight:700; padding:1px 5px; border-radius:4px; background:#dcfce7; color:#166534;">Matched</span>
+            </div>
+          `;
+        } else {
+          const masterOpts = inventoryDB.map(m =>
+            `<option value="${spEscapeHtml(m.name)}" ${m.name === row.masterItemName ? 'selected' : ''}>${spEscapeHtml(m.name)}</option>`
+          ).join('');
+          itemNameCellHtml = `
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <input type="text" value="${spEscapeHtml(row.extractedName)}" onchange="spUpdateRowField(${index}, 'extractedName', this.value)" class="sp-cell-manual">
+              <select onchange="spMapRowToExistingMaster(${index}, this.value)" style="font-size:10.5px; padding:2px;">${masterOpts}</select>
+            </div>
+          `;
+        }
+      } else {
+        itemNameCellHtml = `
+          <div style="display:flex; flex-direction:column; gap:3px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+              <strong style="color:#0f172a;">${spEscapeHtml(row.extractedName)}</strong>
+              <span style="font-size:9.5px; font-weight:700; padding:1px 5px; border-radius:4px; background:#fee2e2; color:#b91c1c;">Item Not Found</span>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="action-btn btn-cyan" style="padding:2px 7px; font-size:10px;" onclick="spAutoCreateMasterItem(${index})">Auto Create</button>
+              <button type="button" class="action-btn btn-orange" style="padding:2px 7px; font-size:10px;" onclick="spOpenManualCreateModal(${index})">Manual Create</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const tr = document.createElement('tr');
+      tr.style.background = !row.isMatched ? '#fff1f2' : (isAuto ? '#ffffff' : '#fffbeb');
+      tr.innerHTML = `
+        <td>${itemNameCellHtml}</td>
+        <td><input type="text" value="${spEscapeHtml(row.pack)}" ${roAttr} onchange="spUpdateRowField(${index}, 'pack', this.value)" class="${cellClass}" style="text-align:center;"></td>
+        <td><input type="number" step="0.01" value="${Number(row.gst).toFixed(2)}" ${roAttr} onchange="spUpdateRowField(${index}, 'gst', this.value)" class="${cellClass} num"></td>
+        <td><input type="text" value="${spEscapeHtml(row.hsn)}" ${roAttr} onchange="spUpdateRowField(${index}, 'hsn', this.value)" class="${cellClass}" style="text-align:center;"></td>
+        <td><input type="number" step="1" value="${row.qty}" ${roAttr} onchange="spUpdateRowField(${index}, 'qty', this.value)" class="${cellClass} num" style="font-weight:bold;"></td>
+        <td><input type="number" step="1" value="${row.free}" ${roAttr} onchange="spUpdateRowField(${index}, 'free', this.value)" class="${cellClass} num"></td>
+        <td><input type="number" step="0.01" value="${Number(row.rate).toFixed(2)}" ${roAttr} onchange="spUpdateRowField(${index}, 'rate', this.value)" class="${cellClass} num"></td>
+        <td><input type="number" step="0.01" value="${Number(row.nRate).toFixed(2)}" ${roAttr} onchange="spUpdateRowField(${index}, 'nRate', this.value)" class="${cellClass} num" style="font-weight:bold;"></td>
+        <td><input type="number" step="0.01" value="${Number(row.amount).toFixed(2)}" ${roAttr} onchange="spUpdateRowField(${index}, 'amount', this.value)" class="${cellClass} num" style="font-weight:800;"></td>
+        <td><input type="number" step="0.01" value="${Number(row.dis).toFixed(2)}" ${roAttr} onchange="spUpdateRowField(${index}, 'dis', this.value)" class="${cellClass} num"></td>
+        <td><input type="number" step="0.01" value="${Number(row.mrp).toFixed(2)}" ${roAttr} onchange="spUpdateRowField(${index}, 'mrp', this.value)" class="${cellClass} num"></td>
+        <td><input type="text" value="${spEscapeHtml(row.batch)}" ${roAttr} onchange="spUpdateRowField(${index}, 'batch', this.value)" class="${cellClass}" style="text-align:center; text-transform:uppercase;"></td>
+        <td><input type="text" value="${spEscapeHtml(row.expiry)}" ${roAttr} onchange="spUpdateRowField(${index}, 'expiry', this.value)" class="${cellClass}" style="text-align:center;"></td>
+        <td style="text-align:center; background:#f8fafc;">
+          <div class="sp-mode-toggle">
+            <button type="button" onclick="spSetRowMode(${index}, 'auto')" class="sp-mode-btn ${isAuto ? 'active-auto' : ''}">Auto</button>
+            <button type="button" onclick="spSetRowMode(${index}, 'manual')" class="sp-mode-btn ${!isAuto ? 'active-manual' : ''}">Manual</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    spUpdateInvoiceSummary();
+  }
+
+  function spUpdateInvoiceSummary() {
+    let totalQty = 0, taxableTotal = 0, gstTotal = 0;
+    spImportRows.forEach(r => {
+      const qty = Number(r.qty) || 0;
+      const amt = Number(r.amount) || 0;
+      const gstPct = Number(r.gst) || 0;
+      totalQty += qty;
+      taxableTotal += amt;
+      gstTotal += amt * (gstPct / 100);
+    });
+    const grandTotal = taxableTotal + gstTotal;
+    document.getElementById('spSummaryItemsQty').textContent = `${spImportRows.length} / ${totalQty}`;
+    document.getElementById('spSummarySubtotal').textContent = `₹${taxableTotal.toFixed(2)}`;
+    document.getElementById('spSummaryGst').textContent = `₹${gstTotal.toFixed(2)}`;
+    document.getElementById('spSummaryGrandTotal').textContent = `₹${grandTotal.toFixed(2)}`;
+  }
+
+  function spSavePurchaseInvoice() {
+    const partyName = document.getElementById('spPurchaseParty').value.trim();
+    const billNo = document.getElementById('spBillNumber').value.trim();
+    const purchaseDate = document.getElementById('spPurchaseDate').value;
+
+    if (!partyName) { spShowToast('Purchase Party manually select karein!', 'error'); document.getElementById('spPurchaseParty').focus(); return; }
+    if (!billNo) { spShowToast('Bill Number manually enter karein!', 'error'); document.getElementById('spBillNumber').focus(); return; }
+    if (!purchaseDate) { spShowToast('Purchase Date select karein!', 'error'); document.getElementById('spPurchaseDate').focus(); return; }
+    if (spImportRows.length === 0) { spShowToast('Purchase list empty hai!', 'error'); return; }
+
+    const unmatched = spImportRows.filter(r => !r.isMatched);
+    if (unmatched.length > 0) {
+      spShowToast(`${unmatched.length} item(s) "Item Not Found" hain. Pehle Auto Create ya Manual Create karein.`, 'warning');
+      return;
+    }
+
+    const dup = partyTransactionsDB.some(t =>
+      t.type === 'Purchase' &&
+      String(t.party || '').toLowerCase() === partyName.toLowerCase() &&
+      String(t.vchNo || '').toLowerCase() === billNo.toLowerCase() &&
+      getFinancialYearCode(t.date) === getFinancialYearCode(purchaseDate)
+    );
+    if (dup) {
+      alert(`❌ Purchase Bill Already Exist: '${billNo}' for party '${partyName}'!`);
+      return;
+    }
+
+    let taxableTotal = 0, gstTotal = 0;
+    const erpRows = [];
+
+    spImportRows.forEach(row => {
+      const it = spFindMatchingInventoryItem(row.masterItemName);
+      const qty = Number(row.qty) || 0;
+      const free = Number(row.free) || 0;
+      const rate = Number(row.rate) || 0;
+      const disc = Number(row.dis) || 0;
+      const gstPct = Number(row.gst) || 0;
+      const taxable = Number(row.amount) || 0;
+      const gstAmt = +(taxable * (gstPct / 100)).toFixed(2);
+      const rowTotal = +(taxable + gstAmt).toFixed(2);
+      const batchNo = (row.batch || 'MAIN').trim();
+      const expStr = (row.expiry || '').trim();
+
+      taxableTotal += taxable;
+      gstTotal += gstAmt;
+
+      if (it) {
+        const conv = parseInt(it.convQty, 10) || 1;
+        const pcs = (qty + free) * conv;
+        it.purRate = rate;
+        it.gst = gstPct;
+        if (row.hsn) it.hsn = row.hsn;
+        if (row.mrp) it.mrp = row.mrp;
+        if (!Array.isArray(it.batches)) it.batches = [];
+        let b = it.batches.find(bt => String(bt.batchNo || '') === batchNo);
+        if (b) {
+          b.stock = (Number(b.stock) || 0) + pcs;
+          if (expStr) b.exp = expStr;
+          if (row.mrp) b.mrp = row.mrp;
+        } else {
+          it.batches.push({ batchNo, exp: expStr, stock: pcs, mrp: row.mrp || it.mrp || 0 });
+        }
+      }
+
+      erpRows.push({
+        item: row.masterItemName,
+        batch: batchNo,
+        exp: expStr,
+        qty,
+        free,
+        rate,
+        disc,
+        gstPct,
+        taxable,
+        gstAmt,
+        amount: rowTotal,
+        mrp: Number(row.mrp) || 0,
+        marginAmt: 0,
+        marginPct: 0
+      });
+    });
+
+    const grandTotal = +(taxableTotal + gstTotal).toFixed(2);
+
+    const prevBillType = activeBillType;
+    activeBillType = 'Purchase';
+    postLedger('Purchase Account', taxableTotal, 'Dr');
+    postLedger(partyName, grandTotal, 'Cr');
+    activeBillType = prevBillType;
+
+    partyTransactionsDB.push({
+      date: purchaseDate,
+      party: partyName,
+      type: 'Purchase',
+      vchNo: billNo,
+      nar: `Smart Purchase Import #${billNo}`,
+      dr: 0,
+      cr: grandTotal,
+      items: erpRows
+    });
+
+    syncStorage();
+    pushToGoogleSheet("Bills", "appendRow", {
+      row: [purchaseDate, "Purchase", billNo, partyName, taxableTotal, gstTotal, grandTotal, JSON.stringify(erpRows)]
+    });
+
+    spShowToast(`Purchase Bill #${billNo} saved to DHRUVA ERP & Google Sheet!`, 'success');
+    spClearCurrentBill();
+    showScreen('dash');
+  }
+
+  function spClearCurrentBill() {
+    spImportRows = [];
+    document.getElementById('spBillNumber').value = '';
+    document.getElementById('spExtractionStatusBar').style.display = 'none';
+    spRenderPurchaseTable();
+  }
+
+  function spToggleRawTextModal() {
+    const m = document.getElementById('spRawTextModal');
+    m.style.display = (m.style.display === 'flex') ? 'none' : 'flex';
+  }
+
+  function spEscapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function spShowToast(message, type = 'info') {
+    const container = document.getElementById('spToastContainer');
+    if (!container) return;
+    const colors = { success: '#047857', error: '#dc2626', warning: '#d97706', info: '#0f172a' };
+    const toast = document.createElement('div');
+    toast.style.cssText = `background:${colors[type] || colors.info}; color:#fff; padding:9px 14px; border-radius:8px; font-size:12px; font-weight:700; box-shadow:0 6px 18px rgba(0,0,0,0.22); transition:opacity 0.3s;`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3500);
   }
 
   /* =========================================================================
@@ -1697,6 +2941,7 @@
     }
   }
 
+  /* MULTI-SHEET GSTR-1 EXCEL EXPORT (.XLSX) */
   function exportGstr1MultiSheetExcel() {
     if (typeof XLSX === 'undefined') {
       alert("Excel library load ho rahi hai, kripya 2 second baad dobara click karein.");
@@ -1791,8 +3036,14 @@
   }
 
   /* =========================================================================
-     2. MARG CLASSIC FINANCIAL STATEMENTS (TB, BS, P&L A/C)
+     2. MARG CLASSIC FINANCIAL STATEMENTS + COMPLETE MULTI-LEVEL DRILL-DOWN
      ========================================================================= */
+  let finDrillStack = [];
+  let finSelectedRowIdx = 0;
+  let tbRootRows = [];
+  let bsRootRows = [];
+  let plRootRows = [];
+
   function getMargSheetHeader(barTitle, uptoDateStr) {
     const fName = (firmDetailsDB.name || 'GARG MEDICAL AGENCY-GMA001').toUpperCase();
     const fAddr = (firmDetailsDB.address || 'PUSHPANJALI HOSPITAL DELHI GATE AGRA').toUpperCase();
@@ -1873,20 +3124,276 @@
     return {
       branchNet, capitalNet, currentAssetsVal, currentLiabVal, fixedAssetsNet, investmentsNet,
       loansNet, miscExpNet, suspenseNet, openingStock, purchaseTotal, salesTotal, closingStock,
-      directExp, directInc, indirectExp, otherExp, indirectInc, grossDiff, netDiff
+      directExp, directInc, indirectExp, otherExp, indirectInc, grossDiff, netDiff,
+      debtorsNet, creditorsNet, cashBankNet
     };
   }
 
   function refreshActiveFinancialReport() {
+    finDrillStack = [];
+    finSelectedRowIdx = 0;
     if (activeFinReportType === 'tb') openTrialBalanceScreen();
     else if (activeFinReportType === 'bs') openBalanceSheetScreen();
     else if (activeFinReportType === 'pl') openProfitLossScreen();
   }
 
-  function openTrialBalanceScreen() {
+  function stepBackFinancialDrillDown() {
+    if (finDrillStack.length > 0) {
+      finDrillStack.pop();
+      finSelectedRowIdx = 0;
+      if (finDrillStack.length > 0) {
+        renderFinancialDrillDownLevel();
+      } else {
+        if (activeFinReportType === 'tb') openTrialBalanceScreen(true);
+        else if (activeFinReportType === 'bs') openBalanceSheetScreen(true);
+        else if (activeFinReportType === 'pl') openProfitLossScreen(true);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function drillDownIntoGroup(groupKey, groupTitle) {
+    if (!groupKey) return;
+    const uptoEl = document.getElementById('finUptoDate');
+    const upto = uptoEl ? uptoEl.value : '';
+    const txns = (partyTransactionsDB || []).filter(t => !upto || (t.date && t.date <= upto));
+    const ledgers = Array.isArray(ledgersDB) ? ledgersDB : [];
+    const items = Array.isArray(inventoryDB) ? inventoryDB : [];
+    const g = computeAccountingGroups(upto);
+
+    const buildLedgerRows = (pattern) => {
+      const matched = ledgers.filter(l => pattern.test(String(l.group || '')));
+      return matched.map(l => {
+        const net = (Number(l.dr) || 0) - (Number(l.cr) || 0);
+        return {
+          name: l.name + (l.station ? ` (${l.station})` : ''),
+          dr: net > 0 ? net : 0,
+          cr: net < 0 ? Math.abs(net) : 0,
+          actionType: 'partyLedger',
+          actionPayload: l.name
+        };
+      });
+    };
+
+    let rows = [];
+    let subtitle = `Group Drill-Down — ${groupTitle}`;
+
+    if (groupKey === 'CURRENT_ASSETS') {
+      subtitle = 'CURRENT ASSETS — Sub-Groups & Closing Stock';
+      rows = [
+        { name: 'CLOSING STOCK (INVENTORY VALUATION)', dr: g.closingStock, cr: 0, actionType: 'group', actionPayload: 'CLOSING_STOCK' },
+        { name: 'SUNDRY DEBTORS (RECEIVABLES)', dr: Math.max(0, g.debtorsNet), cr: 0, actionType: 'group', actionPayload: 'SUNDRY_DEBTORS' },
+        { name: 'CASH-IN-HAND & BANK ACCOUNTS', dr: Math.max(0, g.cashBankNet), cr: 0, actionType: 'group', actionPayload: 'CASH_BANK' }
+      ];
+    } else if (groupKey === 'CURRENT_LIABILITIES') {
+      subtitle = 'CURRENT LIABILITIES — Sundry Creditors & Payables';
+      rows = [
+        { name: 'SUNDRY CREDITORS (SUPPLIERS)', dr: 0, cr: Math.max(0, -g.creditorsNet), actionType: 'group', actionPayload: 'SUNDRY_CREDITORS' },
+        { name: 'DEBTORS CREDIT BALANCES (ADVANCES)', dr: 0, cr: Math.max(0, -g.debtorsNet), actionType: 'group', actionPayload: 'SUNDRY_DEBTORS' }
+      ];
+    } else if (groupKey === 'CLOSING_STOCK' || groupKey === 'OPENING_STOCK') {
+      subtitle = `${groupTitle} — Item-wise Valuation Breakdown`;
+      rows = items.map(it => {
+        const conv = Math.max(1, Number(it.convQty) || 1);
+        const stk = (it.batches || []).reduce((s, b) => s + (Number(b.stock) || 0), 0);
+        const val = (stk / conv) * (Number(it.purRate) || 0);
+        return {
+          name: `${it.name} [Stock: ${stk} Pcs @ ₹${(Number(it.purRate) || 0).toFixed(2)}]`,
+          dr: groupKey === 'OPENING_STOCK' ? 0 : val,
+          cr: groupKey === 'CLOSING_STOCK' ? val : 0,
+          actionType: 'itemRegister',
+          actionPayload: it.name
+        };
+      });
+    } else if (groupKey === 'SUNDRY_DEBTORS') {
+      subtitle = 'SUNDRY DEBTORS — Customer-wise Closing Balances';
+      rows = buildLedgerRows(/sundry debtor/i);
+    } else if (groupKey === 'SUNDRY_CREDITORS') {
+      subtitle = 'SUNDRY CREDITORS — Supplier-wise Closing Balances';
+      rows = buildLedgerRows(/sundry creditor/i);
+    } else if (groupKey === 'CASH_BANK') {
+      subtitle = 'CASH & BANK ACCOUNTS — Ledger Balances';
+      rows = buildLedgerRows(/cash|bank/i);
+    } else if (groupKey === 'SALES_AC') {
+      subtitle = 'SALES ACCOUNT — Bill-wise Sale Register (Click/Enter on any bill for items)';
+      rows = txns.filter(t => t.type === 'Sale').map(t => {
+        const taxable = (t.items && t.items.length)
+          ? t.items.reduce((s, i) => s + ((typeof i.taxable === 'number') ? i.taxable : (Number(i.amount) || 0) / (1 + (Number(i.gstPct) || 0) / 100)), 0)
+          : (Number(t.dr) || 0);
+        return {
+          name: `${t.date ? t.date.split('-').reverse().join('-') : ''} | ${t.vchNo} | ${t.party}`,
+          dr: 0,
+          cr: taxable,
+          actionType: 'billItems',
+          actionPayload: t
+        };
+      });
+    } else if (groupKey === 'PURCHASE_AC') {
+      subtitle = 'PURCHASE ACCOUNT — Bill-wise Purchase Register (Click/Enter on any bill for items)';
+      rows = txns.filter(t => t.type === 'Purchase').map(t => {
+        const taxable = (t.items && t.items.length)
+          ? t.items.reduce((s, i) => s + ((typeof i.taxable === 'number') ? i.taxable : (Number(i.amount) || 0)), 0)
+          : (Number(t.cr) || 0);
+        return {
+          name: `${t.date ? t.date.split('-').reverse().join('-') : ''} | ${t.vchNo} | ${t.party}`,
+          dr: taxable,
+          cr: 0,
+          actionType: 'billItems',
+          actionPayload: t
+        };
+      });
+    } else if (groupKey === 'PROFIT_LOSS_AC') {
+      subtitle = 'PROFIT & LOSS A/C — Trading & P&L Heads';
+      rows = [
+        { name: 'SALES ACCOUNT (NET TAXABLE)', dr: 0, cr: g.salesTotal, actionType: 'group', actionPayload: 'SALES_AC' },
+        { name: 'PURCHASE ACCOUNT (NET TAXABLE)', dr: g.purchaseTotal, cr: 0, actionType: 'group', actionPayload: 'PURCHASE_AC' },
+        { name: 'CLOSING STOCK', dr: 0, cr: g.closingStock, actionType: 'group', actionPayload: 'CLOSING_STOCK' },
+        { name: 'EXPENSES (DIRECT)', dr: g.directExp, cr: 0, actionType: 'group', actionPayload: 'DIRECT_EXP' },
+        { name: 'INCOME (DIRECT)', dr: 0, cr: g.directInc, actionType: 'group', actionPayload: 'DIRECT_INC' },
+        { name: 'EXPENSES (INDIRECT)', dr: g.indirectExp, cr: 0, actionType: 'group', actionPayload: 'INDIRECT_EXP' },
+        { name: 'OTHER EXPENSES', dr: g.otherExp, cr: 0, actionType: 'group', actionPayload: 'OTHER_EXP' },
+        { name: 'INCOME (REVENUE)', dr: 0, cr: g.indirectInc, actionType: 'group', actionPayload: 'INDIRECT_INC' }
+      ];
+    } else if (groupKey === 'BRANCH') {
+      rows = buildLedgerRows(/branch/i);
+    } else if (groupKey === 'CAPITAL') {
+      rows = buildLedgerRows(/capital/i);
+    } else if (groupKey === 'FIXED_ASSETS') {
+      rows = buildLedgerRows(/fixed asset/i);
+    } else if (groupKey === 'INVESTMENTS') {
+      rows = buildLedgerRows(/investment/i);
+    } else if (groupKey === 'LOANS') {
+      rows = buildLedgerRows(/loan/i);
+    } else if (groupKey === 'MISC_EXP') {
+      rows = buildLedgerRows(/misc/i);
+    } else if (groupKey === 'SUSPENSE') {
+      rows = buildLedgerRows(/suspense/i);
+    } else if (groupKey === 'DIRECT_EXP') {
+      rows = buildLedgerRows(/expenses \(direct\)|direct exp/i);
+    } else if (groupKey === 'INDIRECT_EXP') {
+      rows = buildLedgerRows(/expenses \(indirect\)|indirect exp/i);
+    } else if (groupKey === 'OTHER_EXP') {
+      rows = buildLedgerRows(/other exp/i);
+    } else if (groupKey === 'DIRECT_INC') {
+      rows = buildLedgerRows(/income \(direct\)|direct inc/i);
+    } else if (groupKey === 'INDIRECT_INC') {
+      rows = buildLedgerRows(/income \(revenue\)|income \(indirect\)|indirect inc/i);
+    }
+
+    finDrillStack.push({ title: groupTitle, subtitle, rows });
+    finSelectedRowIdx = 0;
+    renderFinancialDrillDownLevel();
+  }
+
+  function executeDrillRowAction(idx) {
+    const currentLevel = finDrillStack[finDrillStack.length - 1];
+    if (!currentLevel || !currentLevel.rows[idx]) return;
+    const row = currentLevel.rows[idx];
+
+    if (row.actionType === 'group') {
+      drillDownIntoGroup(row.actionPayload, row.name);
+    } else if (row.actionType === 'partyLedger') {
+      showScreen('ledger');
+      const sel = document.getElementById('selLedgerParty');
+      if (sel) {
+        if (!Array.from(sel.options).some(o => o.value === row.actionPayload)) {
+          sel.innerHTML += `<option value="${spEscapeHtml(row.actionPayload)}">${spEscapeHtml(row.actionPayload)}</option>`;
+        }
+        sel.value = row.actionPayload;
+        renderPartyLedger();
+      }
+    } else if (row.actionType === 'itemRegister') {
+      openItemRegisterScreen();
+      const sel = document.getElementById('selRegItem');
+      if (sel) {
+        sel.value = row.actionPayload;
+        renderItemRegister();
+      }
+    } else if (row.actionType === 'billItems') {
+      const txn = row.actionPayload;
+      const items = Array.isArray(txn.items) ? txn.items : [];
+      finDrillStack.push({
+        title: `Voucher ${txn.vchNo} (${txn.party})`,
+        subtitle: `Item-wise Breakdown — ${txn.type} Bill #${txn.vchNo} (${txn.date})`,
+        rows: items.map(it => ({
+          name: `${it.item} | Batch: ${it.batch || '-'} | Qty: ${it.qty} @ ₹${(Number(it.rate) || 0).toFixed(2)} (GST ${it.gstPct || 0}%)`,
+          dr: txn.type === 'Purchase' ? (Number(it.amount) || 0) : 0,
+          cr: txn.type === 'Sale' ? (Number(it.amount) || 0) : 0,
+          actionType: 'itemRegister',
+          actionPayload: it.item
+        }))
+      });
+      finSelectedRowIdx = 0;
+      renderFinancialDrillDownLevel();
+    }
+  }
+
+  function renderFinancialDrillDownLevel() {
+    const level = finDrillStack[finDrillStack.length - 1];
+    if (!level) return;
+    const uptoEl = document.getElementById('finUptoDate');
+    const upto = uptoEl ? uptoEl.value : '';
+    const hdr = getMargSheetHeader(`DRILL-DOWN : ${level.title}`, upto);
+
+    const rootName = activeFinReportType === 'tb' ? 'Trial Balance' : activeFinReportType === 'bs' ? 'Balance Sheet' : 'P & L Account';
+    const trail = [rootName, ...finDrillStack.map(s => s.title)].join(' › ');
+    const totalDr = level.rows.reduce((s, r) => s + (Number(r.dr) || 0), 0);
+    const totalCr = level.rows.reduce((s, r) => s + (Number(r.cr) || 0), 0);
+
+    document.getElementById('repContainer').innerHTML = `
+      <div class="marg-classic-sheet">
+        ${hdr.bar}
+        <div class="drill-breadcrumb-bar">
+          <div>📂 <strong>Path:</strong> ${spEscapeHtml(trail)}</div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span style="color:#fde047;">[↑/↓] Move | [Enter] Drill-Down | [Esc] Back</span>
+            <button type="button" class="drill-back-btn" onclick="stepBackFinancialDrillDown()">⬅ Back (Esc)</button>
+          </div>
+        </div>
+        ${hdr.firm}
+        <div style="background:#e2e8f0; padding:5px 12px; font-weight:800; color:#1e3a8a; border-bottom:1px solid #475569;">
+          ${spEscapeHtml(level.subtitle)}
+        </div>
+        <table class="marg-classic-table" id="finDrillTable">
+          <thead>
+            <tr>
+              <th style="width:52%;">PARTICULARS / LEDGER / VOUCHER</th>
+              <th class="num marg-v-sep" style="width:24%;">DEBIT</th>
+              <th class="num marg-v-sep" style="width:24%;">CREDIT</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${level.rows.length ? level.rows.map((r, idx) => `
+              <tr class="drill-row ${idx === finSelectedRowIdx ? 'selected-drill' : ''}" data-idx="${idx}" onclick="finSelectedRowIdx=${idx}; executeDrillRowAction(${idx});">
+                <td>${spEscapeHtml(r.name)} <span class="drill-badge">Enter ↵</span></td>
+                <td class="num marg-v-sep">${r.dr > 0 ? formatIndianMoney(r.dr) : ''}</td>
+                <td class="num marg-v-sep">${r.cr > 0 ? formatIndianMoney(r.cr) : ''}</td>
+              </tr>
+            `).join('') : `<tr><td colspan="3" style="text-align:center; padding:14px; color:#64748b;">Is group mein koi ledger ya transaction entry nahi hai.</td></tr>`}
+          </tbody>
+        </table>
+        <div class="marg-sheet-footer" style="display:grid; grid-template-columns: 52% 24% 24%; align-items:center;">
+          <div style="color:#1d4ed8;">SUB-GROUP TOTAL (${level.rows.length} Records) :</div>
+          <div class="num" style="color:#1d4ed8; padding-right:12px;">${formatIndianMoney(totalDr)}</div>
+          <div class="num" style="color:#1d4ed8; padding-right:12px;">${formatIndianMoney(totalCr)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function highlightFinancialSelectedRow() {
+    document.querySelectorAll('#finMainTable tbody tr.drill-row, #finDrillTable tbody tr.drill-row').forEach((tr, i) => {
+      tr.classList.toggle('selected-drill', i === finSelectedRowIdx);
+    });
+  }
+
+  function openTrialBalanceScreen(keepStack = false) {
     activeFinReportType = 'tb';
+    if (!keepStack) { finDrillStack = []; finSelectedRowIdx = 0; }
     showScreen('reports');
-    document.getElementById('repTitle').innerText = 'TRIAL BALANCE';
+    setActiveSidebarBtn('navBtnTb');
+    document.getElementById('repTitle').innerText = 'TRAIL BALANCE (Click / Enter on any row to Drill-Down)';
     const finCtrl = document.getElementById('finReportControls');
     const uptoEl = document.getElementById('finUptoDate');
     if (finCtrl) finCtrl.style.display = 'flex';
@@ -1896,21 +3403,21 @@
     const hdr = getMargSheetHeader('TRIAL BALANCE', upto);
     const g = computeAccountingGroups(upto);
 
-    const rows = [
-      { name: 'BRANCH / DIVISIONS', dr: g.branchNet > 0 ? g.branchNet : 0, cr: g.branchNet < 0 ? Math.abs(g.branchNet) : 0, hl: true },
-      { name: 'CAPITAL ACCOUNT', dr: g.capitalNet > 0 ? g.capitalNet : 0, cr: g.capitalNet < 0 ? Math.abs(g.capitalNet) : 0 },
-      { name: 'CURRENT ASSETS', dr: g.currentAssetsVal, cr: 0 },
-      { name: 'CURRENT LIABILITIES', dr: 0, cr: g.currentLiabVal },
-      { name: 'FIXED ASSETS', dr: g.fixedAssetsNet > 0 ? g.fixedAssetsNet : 0, cr: 0 },
-      { name: 'INVESTMENTS', dr: g.investmentsNet > 0 ? g.investmentsNet : 0, cr: 0 },
-      { name: 'LOANS (LIABILITY)', dr: 0, cr: g.loansNet < 0 ? Math.abs(g.loansNet) : 0 },
-      { name: 'MISC. EXPENSES (ASSET)', dr: g.miscExpNet > 0 ? g.miscExpNet : 0, cr: 0 },
-      { name: 'PROFIT & LOSS A/C', dr: g.purchaseTotal + g.directExp + g.indirectExp + g.otherExp, cr: g.salesTotal + g.directInc + g.indirectInc },
-      { name: 'SUSPENSE ACCOUNT (TEMPORARY A/CS)', dr: g.suspenseNet > 0 ? g.suspenseNet : 0, cr: g.suspenseNet < 0 ? Math.abs(g.suspenseNet) : 0 }
+    tbRootRows = [
+      { key: 'BRANCH', name: 'BRANCH / DIVISIONS', dr: g.branchNet > 0 ? g.branchNet : 0, cr: g.branchNet < 0 ? Math.abs(g.branchNet) : 0 },
+      { key: 'CAPITAL', name: 'CAPITAL ACCOUNT', dr: g.capitalNet > 0 ? g.capitalNet : 0, cr: g.capitalNet < 0 ? Math.abs(g.capitalNet) : 0 },
+      { key: 'CURRENT_ASSETS', name: 'CURRENT ASSETS', dr: g.currentAssetsVal, cr: 0 },
+      { key: 'CURRENT_LIABILITIES', name: 'CURRENT LIABILITIES', dr: 0, cr: g.currentLiabVal },
+      { key: 'FIXED_ASSETS', name: 'FIXED ASSETS', dr: g.fixedAssetsNet > 0 ? g.fixedAssetsNet : 0, cr: 0 },
+      { key: 'INVESTMENTS', name: 'INVESTMENTS', dr: g.investmentsNet > 0 ? g.investmentsNet : 0, cr: 0 },
+      { key: 'LOANS', name: 'LOANS (LIABILITY)', dr: 0, cr: g.loansNet < 0 ? Math.abs(g.loansNet) : 0 },
+      { key: 'MISC_EXP', name: 'MISC. EXPENSES (ASSET)', dr: g.miscExpNet > 0 ? g.miscExpNet : 0, cr: 0 },
+      { key: 'PROFIT_LOSS_AC', name: 'PROFIT & LOSS A/C', dr: g.purchaseTotal + g.directExp + g.indirectExp + g.otherExp, cr: g.salesTotal + g.directInc + g.indirectInc },
+      { key: 'SUSPENSE', name: 'SUSPENSE ACCOUNT (TEMPORARY A/CS)', dr: g.suspenseNet > 0 ? g.suspenseNet : 0, cr: g.suspenseNet < 0 ? Math.abs(g.suspenseNet) : 0 }
     ];
 
-    const totalDr = rows.reduce((s, r) => s + r.dr, 0);
-    const totalCr = rows.reduce((s, r) => s + r.cr, 0);
+    const totalDr = tbRootRows.reduce((s, r) => s + r.dr, 0);
+    const totalCr = tbRootRows.reduce((s, r) => s + r.cr, 0);
     const diff = Math.abs(totalDr - totalCr);
     const diffSide = totalDr >= totalCr ? 'Dr' : 'Cr';
 
@@ -1918,18 +3425,18 @@
       <div class="marg-classic-sheet">
         ${hdr.bar}
         ${hdr.firm}
-        <table class="marg-classic-table">
+        <table class="marg-classic-table" id="finMainTable">
           <thead>
             <tr>
-              <th style="width:52%;">PARTICULARS</th>
+              <th style="width:52%;">PARTICULARS <span style="font-size:11px; color:#475569;">(Click or Press Enter to Drill-Down)</span></th>
               <th class="num marg-v-sep" style="width:24%;">DEBIT</th>
               <th class="num marg-v-sep" style="width:24%;">CREDIT</th>
             </tr>
           </thead>
           <tbody>
-            ${rows.map(r => `
-              <tr class="${r.hl ? 'marg-highlight-row' : ''}">
-                <td>${r.name}</td>
+            ${tbRootRows.map((r, idx) => `
+              <tr class="drill-row ${idx === finSelectedRowIdx ? 'selected-drill' : ''}" data-idx="${idx}" onclick="finSelectedRowIdx=${idx}; drillDownIntoGroup('${r.key}', '${r.name}');">
+                <td>${r.name} <span class="drill-badge">Drill-Down ↵</span></td>
                 <td class="num marg-v-sep">${r.dr > 0 ? formatIndianMoney(r.dr) : ''}</td>
                 <td class="num marg-v-sep">${r.cr > 0 ? formatIndianMoney(r.cr) : ''}</td>
               </tr>
@@ -1946,10 +3453,12 @@
     `;
   }
 
-  function openBalanceSheetScreen() {
+  function openBalanceSheetScreen(keepStack = false) {
     activeFinReportType = 'bs';
+    if (!keepStack) { finDrillStack = []; finSelectedRowIdx = 0; }
     showScreen('reports');
-    document.getElementById('repTitle').innerText = 'BALANCE SHEET';
+    setActiveSidebarBtn('navBtnBs');
+    document.getElementById('repTitle').innerText = 'Balance Sheet (Click / Enter on any row to Drill-Down)';
     const finCtrl = document.getElementById('finReportControls');
     const uptoEl = document.getElementById('finUptoDate');
     if (finCtrl) finCtrl.style.display = 'flex';
@@ -1959,20 +3468,20 @@
     const hdr = getMargSheetHeader('BALANCE SHEET', upto);
     const g = computeAccountingGroups(upto);
 
-    const bsRows = [
-      { name: 'BRANCH / DIVISIONS', liab: g.branchNet < 0 ? Math.abs(g.branchNet) : 0, asset: g.branchNet > 0 ? g.branchNet : 0, hl: true },
-      { name: 'CAPITAL ACCOUNT', liab: g.capitalNet < 0 ? Math.abs(g.capitalNet) : 0, asset: 0 },
-      { name: 'CURRENT ASSETS', liab: 0, asset: g.currentAssetsVal },
-      { name: 'CURRENT LIABILITIES', liab: g.currentLiabVal, asset: 0 },
-      { name: 'FIXED ASSETS', liab: 0, asset: g.fixedAssetsNet > 0 ? g.fixedAssetsNet : 0 },
-      { name: 'INVESTMENTS', liab: 0, asset: g.investmentsNet > 0 ? g.investmentsNet : 0 },
-      { name: 'LOANS (LIABILITY)', liab: g.loansNet < 0 ? Math.abs(g.loansNet) : 0, asset: 0 },
-      { name: 'MISC. EXPENSES (ASSET)', liab: 0, asset: g.miscExpNet > 0 ? g.miscExpNet : 0 },
-      { name: 'SUSPENSE ACCOUNT (TEMPORARY A/CS)', liab: g.suspenseNet < 0 ? Math.abs(g.suspenseNet) : 0, asset: g.suspenseNet > 0 ? g.suspenseNet : 0 }
+    bsRootRows = [
+      { key: 'BRANCH', name: 'BRANCH / DIVISIONS', liab: g.branchNet < 0 ? Math.abs(g.branchNet) : 0, asset: g.branchNet > 0 ? g.branchNet : 0 },
+      { key: 'CAPITAL', name: 'CAPITAL ACCOUNT', liab: g.capitalNet < 0 ? Math.abs(g.capitalNet) : 0, asset: 0 },
+      { key: 'CURRENT_ASSETS', name: 'CURRENT ASSETS', liab: 0, asset: g.currentAssetsVal },
+      { key: 'CURRENT_LIABILITIES', name: 'CURRENT LIABILITIES', liab: g.currentLiabVal, asset: 0 },
+      { key: 'FIXED_ASSETS', name: 'FIXED ASSETS', liab: 0, asset: g.fixedAssetsNet > 0 ? g.fixedAssetsNet : 0 },
+      { key: 'INVESTMENTS', name: 'INVESTMENTS', liab: 0, asset: g.investmentsNet > 0 ? g.investmentsNet : 0 },
+      { key: 'LOANS', name: 'LOANS (LIABILITY)', liab: g.loansNet < 0 ? Math.abs(g.loansNet) : 0, asset: 0 },
+      { key: 'MISC_EXP', name: 'MISC. EXPENSES (ASSET)', liab: 0, asset: g.miscExpNet > 0 ? g.miscExpNet : 0 },
+      { key: 'SUSPENSE', name: 'SUSPENSE ACCOUNT (TEMPORARY A/CS)', liab: g.suspenseNet < 0 ? Math.abs(g.suspenseNet) : 0, asset: g.suspenseNet > 0 ? g.suspenseNet : 0 }
     ];
 
-    const sumLiab = bsRows.reduce((s, r) => s + r.liab, 0);
-    const sumAsset = bsRows.reduce((s, r) => s + r.asset, 0);
+    const sumLiab = bsRootRows.reduce((s, r) => s + r.liab, 0);
+    const sumAsset = bsRootRows.reduce((s, r) => s + r.asset, 0);
     const isNetLoss = g.netDiff < 0;
     const netAmt = Math.abs(g.netDiff);
 
@@ -1985,24 +3494,24 @@
       <div class="marg-classic-sheet">
         ${hdr.bar}
         ${hdr.firm}
-        <table class="marg-classic-table">
+        <table class="marg-classic-table" id="finMainTable">
           <thead>
             <tr>
-              <th style="width:52%; text-align:left;">Upto : ${hdr.dDisplay}</th>
+              <th style="width:52%; text-align:left;">Upto : ${hdr.dDisplay} <span style="font-size:11px; color:#475569;">(Click or Press Enter to Drill-Down)</span></th>
               <th class="num marg-v-sep" style="width:24%;">L I A B I L I T I E S</th>
               <th class="num marg-v-sep" style="width:24%;">A &nbsp; S &nbsp; S &nbsp; E &nbsp; T &nbsp; S</th>
             </tr>
           </thead>
           <tbody>
-            ${bsRows.map(r => `
-              <tr class="${r.hl ? 'marg-highlight-row' : ''}">
-                <td>${r.name}</td>
+            ${bsRootRows.map((r, idx) => `
+              <tr class="drill-row ${idx === finSelectedRowIdx ? 'selected-drill' : ''}" data-idx="${idx}" onclick="finSelectedRowIdx=${idx}; drillDownIntoGroup('${r.key}', '${r.name}');">
+                <td>${r.name} <span class="drill-badge">Drill-Down ↵</span></td>
                 <td class="num marg-v-sep">${r.liab > 0 ? formatIndianMoney(r.liab) : ''}</td>
                 <td class="num marg-v-sep">${r.asset > 0 ? formatIndianMoney(r.asset) : ''}</td>
               </tr>
             `).join('')}
-            <tr class="${isNetLoss ? 'marg-netloss-bar' : 'marg-netprofit-bar'}">
-              <td>${isNetLoss ? 'NET LOSS' : 'NET PROFIT'}</td>
+            <tr class="${isNetLoss ? 'marg-netloss-bar' : 'marg-netprofit-bar'}" style="cursor:pointer;" onclick="openProfitLossScreen()">
+              <td>${isNetLoss ? 'NET LOSS' : 'NET PROFIT'} <span class="drill-badge" style="background:#fff; color:#0f172a;">Open P&amp;L ↵</span></td>
               <td class="num marg-v-sep">${!isNetLoss ? formatIndianMoney(netAmt) : ''}</td>
               <td class="num marg-v-sep">${isNetLoss ? formatIndianMoney(netAmt) : ''}</td>
             </tr>
@@ -2017,10 +3526,12 @@
     `;
   }
 
-  function openProfitLossScreen() {
+  function openProfitLossScreen(keepStack = false) {
     activeFinReportType = 'pl';
+    if (!keepStack) { finDrillStack = []; finSelectedRowIdx = 0; }
     showScreen('reports');
-    document.getElementById('repTitle').innerText = 'PROFIT & LOSS A/C';
+    setActiveSidebarBtn('navBtnPl');
+    document.getElementById('repTitle').innerText = 'P & L ACCOUNT (Click any head or press Enter to Drill-Down)';
     const finCtrl = document.getElementById('finReportControls');
     const uptoEl = document.getElementById('finUptoDate');
     if (finCtrl) finCtrl.style.display = 'flex';
@@ -2043,37 +3554,49 @@
       (!isGrossLoss ? grossAmt : 0) + g.indirectInc + (isNetLoss ? netAmt : 0)
     );
 
+    plRootRows = [
+      { key: 'OPENING_STOCK', name: 'Opening Stock' },
+      { key: 'PURCHASE_AC', name: 'Purchase A/c' },
+      { key: 'SALES_AC', name: 'Sales A/c' },
+      { key: 'CLOSING_STOCK', name: 'Closing Stock' },
+      { key: 'DIRECT_EXP', name: 'Expenses (Direct)' },
+      { key: 'DIRECT_INC', name: 'Income (Direct)' },
+      { key: 'INDIRECT_EXP', name: 'Expenses (Indirect)' },
+      { key: 'OTHER_EXP', name: 'Other Expenses' },
+      { key: 'INDIRECT_INC', name: 'Income (Revenue)' }
+    ];
+
     document.getElementById('repContainer').innerHTML = `
       <div class="marg-classic-sheet">
         ${hdr.bar}
         ${hdr.firm}
-        <table class="marg-classic-table">
+        <table class="marg-classic-table" id="finMainTable">
           <thead>
             <tr>
-              <th style="width:28%; text-align:left;">Particulars</th>
+              <th style="width:28%; text-align:left;">Particulars <span style="font-size:10.5px; color:#475569;">(Click to Drill-Down)</span></th>
               <th class="num" style="width:22%;">Dr. Amount</th>
-              <th class="marg-v-sep" style="width:28%; text-align:left;">Particulars</th>
+              <th class="marg-v-sep" style="width:28%; text-align:left;">Particulars <span style="font-size:10.5px; color:#475569;">(Click to Drill-Down)</span></th>
               <th class="num" style="width:22%;">Cr. Amount</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td style="background:#23392e; color:#fff;">Opening Stock</td>
-              <td class="num">${g.openingStock > 0 ? formatIndianMoney(g.openingStock) : ''}</td>
-              <td class="marg-v-sep">Sales A/c</td>
-              <td class="num">${g.salesTotal > 0 ? formatIndianMoney(g.salesTotal) : ''}</td>
+              <td class="drill-cell" onclick="drillDownIntoGroup('OPENING_STOCK', 'Opening Stock')">Opening Stock <span class="drill-badge">↵</span></td>
+              <td class="num drill-cell" onclick="drillDownIntoGroup('OPENING_STOCK', 'Opening Stock')">${g.openingStock > 0 ? formatIndianMoney(g.openingStock) : ''}</td>
+              <td class="marg-v-sep drill-cell" onclick="drillDownIntoGroup('SALES_AC', 'Sales Account')">Sales A/c <span class="drill-badge">↵</span></td>
+              <td class="num drill-cell" onclick="drillDownIntoGroup('SALES_AC', 'Sales Account')">${g.salesTotal > 0 ? formatIndianMoney(g.salesTotal) : ''}</td>
             </tr>
             <tr>
-              <td>Purchase A/c</td>
-              <td class="num">${g.purchaseTotal > 0 ? formatIndianMoney(g.purchaseTotal) : ''}</td>
-              <td class="marg-v-sep">Closing Stock</td>
-              <td class="num">${g.closingStock > 0 ? formatIndianMoney(g.closingStock) : ''}</td>
+              <td class="drill-cell" onclick="drillDownIntoGroup('PURCHASE_AC', 'Purchase Account')">Purchase A/c <span class="drill-badge">↵</span></td>
+              <td class="num drill-cell" onclick="drillDownIntoGroup('PURCHASE_AC', 'Purchase Account')">${g.purchaseTotal > 0 ? formatIndianMoney(g.purchaseTotal) : ''}</td>
+              <td class="marg-v-sep drill-cell" onclick="drillDownIntoGroup('CLOSING_STOCK', 'Closing Stock')">Closing Stock <span class="drill-badge">↵</span></td>
+              <td class="num drill-cell" onclick="drillDownIntoGroup('CLOSING_STOCK', 'Closing Stock')">${g.closingStock > 0 ? formatIndianMoney(g.closingStock) : ''}</td>
             </tr>
             <tr>
-              <td>Expenses (Direct)</td>
-              <td class="num">${g.directExp > 0 ? formatIndianMoney(g.directExp) : ''}</td>
-              <td class="marg-v-sep">Income (Direct)</td>
-              <td class="num">${g.directInc > 0 ? formatIndianMoney(g.directInc) : ''}</td>
+              <td class="drill-cell" onclick="drillDownIntoGroup('DIRECT_EXP', 'Expenses (Direct)')">Expenses (Direct) <span class="drill-badge">↵</span></td>
+              <td class="num drill-cell" onclick="drillDownIntoGroup('DIRECT_EXP', 'Expenses (Direct)')">${g.directExp > 0 ? formatIndianMoney(g.directExp) : ''}</td>
+              <td class="marg-v-sep drill-cell" onclick="drillDownIntoGroup('DIRECT_INC', 'Income (Direct)')">Income (Direct) <span class="drill-badge">↵</span></td>
+              <td class="num drill-cell" onclick="drillDownIntoGroup('DIRECT_INC', 'Income (Direct)')">${g.directInc > 0 ? formatIndianMoney(g.directInc) : ''}</td>
             </tr>
             <tr>
               <td style="color:#15803d;">${!isGrossLoss && grossAmt > 0 ? `Gross Profit &nbsp; <span style="color:#dc2626;">${grossPct} %</span>` : ''}</td>
@@ -2094,14 +3617,14 @@
               <td class="num" style="color:#15803d;">${!isGrossLoss && grossAmt > 0 ? formatIndianMoney(grossAmt) : ''}</td>
             </tr>
             <tr>
-              <td>Expenses (Indirect)</td>
-              <td class="num">${g.indirectExp > 0 ? formatIndianMoney(g.indirectExp) : ''}</td>
-              <td class="marg-v-sep">Income (Revenue)</td>
-              <td class="num">${g.indirectInc > 0 ? formatIndianMoney(g.indirectInc) : ''}</td>
+              <td class="drill-cell" onclick="drillDownIntoGroup('INDIRECT_EXP', 'Expenses (Indirect)')">Expenses (Indirect) <span class="drill-badge">↵</span></td>
+              <td class="num drill-cell" onclick="drillDownIntoGroup('INDIRECT_EXP', 'Expenses (Indirect)')">${g.indirectExp > 0 ? formatIndianMoney(g.indirectExp) : ''}</td>
+              <td class="marg-v-sep drill-cell" onclick="drillDownIntoGroup('INDIRECT_INC', 'Income (Revenue)')">Income (Revenue) <span class="drill-badge">↵</span></td>
+              <td class="num drill-cell" onclick="drillDownIntoGroup('INDIRECT_INC', 'Income (Revenue)')">${g.indirectInc > 0 ? formatIndianMoney(g.indirectInc) : ''}</td>
             </tr>
             <tr>
-              <td>Other Expenses</td>
-              <td class="num">${g.otherExp > 0 ? formatIndianMoney(g.otherExp) : ''}</td>
+              <td class="drill-cell" onclick="drillDownIntoGroup('OTHER_EXP', 'Other Expenses')">Other Expenses <span class="drill-badge">↵</span></td>
+              <td class="num drill-cell" onclick="drillDownIntoGroup('OTHER_EXP', 'Other Expenses')">${g.otherExp > 0 ? formatIndianMoney(g.otherExp) : ''}</td>
               <td class="marg-v-sep"></td>
               <td class="num"></td>
             </tr>
@@ -2132,7 +3655,8 @@
 
   function openStockValuationScreen() {
     showScreen('reports');
-    document.getElementById('repTitle').innerText = 'STOCK VALUATION';
+    setActiveSidebarBtn('navBtnStockVal');
+    document.getElementById('repTitle').innerText = 'STOCK VALUTION';
     const svBtns = document.getElementById('svActionButtons');
     if (svBtns) svBtns.style.display = 'flex';
     showStockValuationFilterModal();
@@ -2251,162 +3775,8 @@
   }
 
   /* =========================================================================
-     4. BILLING, PATIENT LAST SALE RECORD & F9 4-TAB HISTORY MODAL
+     4. BILLING, LEDGERS, INVENTORY, B2CS & ENTER/ESC KEYBOARD NAVIGATION
      ========================================================================= */
-  function showPatientLastSalesRecord(partyName, itemNameFilter = '') {
-    const box = document.getElementById('lastSalesPopup');
-    const tbody = document.getElementById('lastSalesTableBody');
-    const titleEl = document.getElementById('lblLastSalesTitle');
-    const nameEl = document.getElementById('lblLastSalesItemName');
-    if (!box || !tbody) return;
-
-    const pClean = String(partyName || '').trim();
-    const iClean = String(itemNameFilter || '').trim();
-    if (!pClean && !iClean) { box.style.display = 'none'; return; }
-
-    const records = [];
-    (partyTransactionsDB || []).slice().reverse().forEach(t => {
-      if (t.type !== 'Sale') return;
-      if (pClean && String(t.party || '').toLowerCase() !== pClean.toLowerCase()) return;
-      const items = Array.isArray(t.items) ? t.items : [];
-      items.forEach(it => {
-        if (iClean && String(it.item || '').toLowerCase() !== iClean.toLowerCase()) return;
-        records.push({
-          date: t.date || '-',
-          vchNo: t.vchNo || '-',
-          party: t.party || '-',
-          item: it.item || '-',
-          batch: it.batch || '-',
-          qty: it.qty || 0,
-          rate: parseFloat(it.rate) || 0,
-          disc: parseFloat(it.disc) || 0,
-          amount: parseFloat(it.amount) || 0
-        });
-      });
-    });
-
-    const top10 = records.slice(0, 10);
-    if (titleEl) titleEl.textContent = pClean ? 'Patient / Party Last Sale Record' : 'Item Last 10 Sales Record';
-    if (nameEl) nameEl.textContent = [pClean, iClean].filter(Boolean).join(' — ');
-
-    if (!top10.length) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:8px; color:#78350f;">Is ${pClean ? 'Patient/Party' : 'Item'} ka koi purana Sale record nahi mila.</td></tr>`;
-    } else {
-      tbody.innerHTML = top10.map(r => `
-        <tr>
-          <td>${r.date}</td>
-          <td><strong>${r.vchNo}</strong></td>
-          <td>${r.party}</td>
-          <td><strong>${r.item}</strong></td>
-          <td>${r.batch}</td>
-          <td class="num">${r.qty}</td>
-          <td class="num">₹${r.rate.toFixed(2)}</td>
-          <td class="num">${r.disc}%</td>
-          <td class="num"><strong>₹${r.amount.toFixed(2)}</strong></td>
-        </tr>
-      `).join('');
-    }
-    box.style.display = 'block';
-  }
-
-  function openF9ItemHistoryModal() {
-    const typedItem = document.getElementById('entryItem').value.trim();
-    const itemName = (activeItemObj && activeItemObj.name) ? activeItemObj.name : typedItem;
-    const partyName = document.getElementById('partyName').value.trim();
-
-    document.getElementById('f9ModalTitle').textContent = `📊 History (F9) — Item: ${itemName || 'ALL ITEMS'} ${partyName ? '| Party/Patient: ' + partyName : ''}`;
-
-    const purPartyRows = [];
-    const allPurRows = [];
-    const salePatientRows = [];
-    const allSaleRows = [];
-
-    (partyTransactionsDB || []).slice().reverse().forEach(t => {
-      const items = Array.isArray(t.items) ? t.items : [];
-      items.forEach(it => {
-        if (itemName && String(it.item || '').toLowerCase() !== itemName.toLowerCase()) return;
-        const rowObj = {
-          date: t.date || '-',
-          vchNo: t.vchNo || '-',
-          party: t.party || '-',
-          item: it.item || '-',
-          batch: it.batch || '-',
-          exp: it.exp || '-',
-          qty: parseFloat(it.qty) || 0,
-          free: parseFloat(it.free) || 0,
-          rate: parseFloat(it.rate) || 0,
-          disc: parseFloat(it.disc) || 0,
-          mrp: parseFloat(it.mrp) || 0,
-          amount: parseFloat(it.amount) || 0
-        };
-
-        if (t.type === 'Purchase') {
-          allPurRows.push(rowObj);
-          if (partyName && String(t.party || '').toLowerCase() === partyName.toLowerCase()) {
-            purPartyRows.push(rowObj);
-          }
-        } else if (t.type === 'Sale') {
-          allSaleRows.push(rowObj);
-          if (partyName && String(t.party || '').toLowerCase() === partyName.toLowerCase()) {
-            salePatientRows.push(rowObj);
-          }
-        }
-      });
-    });
-
-    const renderHistRows = (rows, emptyMsg) => rows.length
-      ? rows.map(r => `
-          <tr>
-            <td>${r.date}</td>
-            <td><strong>${r.vchNo}</strong></td>
-            <td>${r.party}${!itemName ? ' <small style="color:#64748b;">(' + r.item + ')</small>' : ''}</td>
-            <td>${r.batch}</td>
-            <td>${r.exp}</td>
-            <td class="num"><strong>${r.qty}</strong></td>
-            <td class="num">${r.free}</td>
-            <td class="num">₹${r.rate.toFixed(2)}</td>
-            <td class="num">${r.disc}%</td>
-            <td class="num">₹${r.mrp.toFixed(2)}</td>
-            <td class="num"><strong>₹${r.amount.toFixed(2)}</strong></td>
-          </tr>
-        `).join('')
-      : `<tr><td colspan="11" style="text-align:center; padding:12px; color:#64748b;">${emptyMsg}</td></tr>`;
-
-    document.getElementById('f9PurPartyBody').innerHTML = renderHistRows(
-      purPartyRows,
-      partyName ? `'${partyName}' se is item ki koi purchase entry nahi mili.` : 'Upar Party/Supplier select karein ya "2. All Party Details" tab dekhein.'
-    );
-    document.getElementById('f9AllPurBody').innerHTML = renderHistRows(allPurRows, 'Koi purchase record nahi mila.');
-    document.getElementById('f9SalePatientBody').innerHTML = renderHistRows(
-      salePatientRows,
-      partyName ? `'${partyName}' ko is item ki koi sale entry nahi mili.` : 'Upar Patient/Customer select karein ya "4. All Sale" tab dekhein.'
-    );
-    document.getElementById('f9AllSaleBody').innerHTML = renderHistRows(allSaleRows, 'Koi sale record nahi mila.');
-
-    let defaultPane = activeBillType === 'Purchase'
-      ? (partyName ? 'panePurParty' : 'paneAllPur')
-      : (partyName ? 'paneSalePatient' : 'paneAllSale');
-
-    document.querySelectorAll('#f9ItemHistoryModal .f9-tab').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.pane === defaultPane);
-    });
-    document.querySelectorAll('#f9ItemHistoryModal .f9-content-pane').forEach(pane => {
-      pane.classList.toggle('active', pane.id === defaultPane);
-    });
-
-    document.getElementById('f9ItemHistoryModal').style.display = 'flex';
-  }
-
-  function switchF9Tab(ev, paneId) {
-    if (ev) ev.preventDefault();
-    document.querySelectorAll('#f9ItemHistoryModal .f9-tab').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.pane === paneId);
-    });
-    document.querySelectorAll('#f9ItemHistoryModal .f9-content-pane').forEach(pane => {
-      pane.classList.toggle('active', pane.id === paneId);
-    });
-  }
-
   function populateItemMasterDropdowns() {
     document.getElementById('im_category').innerHTML = categoriesDB.map(c => `<option value="${c}">${c}</option>`).join('');
     document.getElementById('im_company').innerHTML = companiesDB.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -2443,11 +3813,15 @@
     updateInvoiceNumberSequence();
   }
   function openFinancialYearForm() {
+    setSidebarMenuVisible(false);
     renderFinancialYearTable();
     document.getElementById('financialYearModal').style.display = 'flex';
     setTimeout(() => document.getElementById('fyNameInput').focus(), 40);
   }
-  function closeFinancialYearForm() { document.getElementById('financialYearModal').style.display = 'none'; }
+  function closeFinancialYearForm() {
+    document.getElementById('financialYearModal').style.display = 'none';
+    if (currentActiveScreen === 'dash') setSidebarMenuVisible(true);
+  }
   function clearFinancialYearForm() { ['fyNameInput','fyStartInput','fyEndInput','fyPrefixInput'].forEach(id => document.getElementById(id).value = ''); }
   function renderFinancialYearTable() {
     document.getElementById('fyTableBody').innerHTML = financialYearsDB.map(f => `<tr><td><strong>${f.name}</strong></td><td>${f.startDate}</td><td>${f.endDate}</td><td><strong>${f.prefix}</strong></td><td><button type="button" class="action-btn btn-secondary" onclick="editFinancialYear('${f.name}')">Edit</button></td></tr>`).join('');
@@ -2476,9 +3850,16 @@
   }
 
   function updateInvoiceNumberSequence() {
+    const saleTypeEl = document.getElementById('docSaleType');
+    if (saleTypeEl && saleTypeEl.value === 'Retail') {
+      const popup = document.getElementById('partySearchPopup');
+      if (popup) popup.style.display = 'none';
+      showPartyDatabaseDetails(null);
+    }
+
     const fy = getFinancialYearForDate(document.getElementById('docDate').value);
     if (activeBillType !== 'Sale' || modifyingInvoiceNo || !fy) return;
-    const saleType = document.getElementById('docSaleType').value || 'Retail';
+    const saleType = saleTypeEl ? saleTypeEl.value : 'Retail';
     const prefix = (saleType === 'Retail') ? fy.prefix : ('T' + fy.name.replace(/[^0-9]/g, '').slice(-4));
     let maxSeq = 0;
     partyTransactionsDB.forEach(t => { if (t.vchNo && t.vchNo.startsWith(prefix)) { const s = parseInt(t.vchNo.slice(prefix.length), 10) || 0; if (s > maxSeq) maxSeq = s; } });
@@ -2487,11 +3868,17 @@
 
   function openBilling(type) {
     activeBillType = type; modifyingInvoiceNo = null;
+    hideAllPopups();
     const billScreen = document.getElementById('screenBilling');
     const isPur = type === 'Purchase';
     billScreen.classList.toggle('purchase-mode', isPur);
-    document.getElementById('billHeading').innerText = isPur ? '📥 PURCHASE VOUCHER (F9)' : '🛒 SALE INVOICE (F8)';
+    document.getElementById('billHeading').innerText = isPur ? '📥 PURCHASE MANUAL (F9)' : '🧾 SALE INVOICE (F8)';
     document.getElementById('lblParty').innerText = isPur ? 'Supplier / Vendor Ledger (F2/F3)' : 'Patient / Customer Name (F2/F3)';
+    const smartBtn = document.getElementById('btnSwitchSmartPur');
+    if (smartBtn) {
+      smartBtn.style.display = 'inline-block';
+      smartBtn.innerText = isPur ? '📄 PDF / Image / Photo Purchase' : '📄 PDF / Photo / JPG Sale Bill';
+    }
     document.getElementById('btnSaleModify').style.display = 'inline-block';
     document.getElementById('salePrintControls').style.display = isPur ? 'none' : 'flex';
     document.getElementById('grpSaleType').style.display = isPur ? 'none' : 'flex';
@@ -2500,8 +3887,7 @@
     document.getElementById('grpDoctor').style.display = isPur ? 'none' : 'flex';
     document.getElementById('grpPurBillNo').style.display = isPur ? 'flex' : 'none';
     document.getElementById('lblEntryRate').innerText = isPur ? 'Pur.Rate (Excl)' : 'Rate (Per Pcs)';
-    document.getElementById('lblEntryQty').innerText = isPur ? 'Qty (Strip) [F9]' : 'Qty (Pcs) [F9]';
-    document.getElementById('lastSalesPopup').style.display = 'none';
+    document.getElementById('lblEntryQty').innerText = isPur ? 'Qty (Strip)' : 'Qty (Pcs)';
     if (!isPur) { populateDoctorDropdown(); updateInvoiceNumberSequence(); }
     showScreen('billing');
     setTimeout(() => document.getElementById(isPur ? 'partyName' : 'docSaleType').focus(), 40);
@@ -2514,7 +3900,6 @@
     modifyingInvoiceNo = found.vchNo;
     if (activeBillType === 'Purchase') document.getElementById('purBillNo').value = found.vchNo; else document.getElementById('displayInvNo').value = found.vchNo;
     document.getElementById('docDate').value = found.date; document.getElementById('partyName').value = found.party;
-    showPatientLastSalesRecord(found.party);
     activeBillRows = found.items ? JSON.parse(JSON.stringify(found.items)) : [];
     renderBillGrid(); calcBillTotals();
   }
@@ -2573,8 +3958,10 @@
 
   function openItemRegisterScreen() {
     currentActiveScreen = 'itemRegister';
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    ['screenDash', 'screenGateway', 'screenBilling', 'screenVoucher', 'screenReports', 'screenLedger', 'screenGst1', 'screenImport', 'screenItemRegister', 'screenB2CS'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    hideAllPopups();
+    setSidebarMenuVisible(false);
+    setActiveSidebarBtn('navBtnStockCtrl');
+    ['screenDash', 'screenGateway', 'screenBilling', 'screenSmartPurchase', 'screenVoucher', 'screenReports', 'screenLedger', 'screenGst1', 'screenImport', 'screenItemRegister', 'screenB2CS'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     document.getElementById('screenItemRegister').style.display = 'block';
     document.getElementById('selRegItem').innerHTML = inventoryDB.map(it => `<option value="${it.name}">${it.name}</option>`).join('');
     document.getElementById('regFromDate').value = '2026-04-01';
@@ -2598,9 +3985,17 @@
     });
   }
 
-  /* PARTY & ITEM SEARCH POPUPS WITH KEYBOARD ARROW + ENTER NAVIGATION */
+  /* PARTY & ITEM SEARCH POPUPS (NO POPUP WHEN SALE TYPE IS RETAIL / B2CS) */
   let filteredParties = [], partySearchIdx = 0;
   document.getElementById('partyName').addEventListener('input', function() {
+    const saleTypeEl = document.getElementById('docSaleType');
+    const isB2C = activeBillType === 'Sale' && saleTypeEl && saleTypeEl.value === 'Retail';
+    if (isB2C) {
+      document.getElementById('partySearchPopup').style.display = 'none';
+      showPartyDatabaseDetails(null);
+      return;
+    }
+
     const q = this.value.trim().replace(/^%+/, '').toLowerCase();
     partySearchIdx = 0;
     filteredParties = ledgersDB.filter(l => /sundry/i.test(l.group || '') && (!q || l.name.toLowerCase().includes(q)));
@@ -2608,10 +4003,15 @@
   });
 
   function renderPartySearchPopup() {
+    const saleTypeEl = document.getElementById('docSaleType');
+    if (activeBillType === 'Sale' && saleTypeEl && saleTypeEl.value === 'Retail') {
+      document.getElementById('partySearchPopup').style.display = 'none';
+      return;
+    }
     document.getElementById('partySearchTableBody').innerHTML = filteredParties.length
       ? filteredParties.map((p, i) => `<tr class="${i === partySearchIdx ? 'selected' : ''}" onclick="selectPartyFromSearch(${i})"><td><strong>${p.name}</strong></td><td>${p.group}</td><td>${p.station || '-'}</td><td class="num">₹${formatIndianMoney(Math.abs((p.dr||0)-(p.cr||0)))}</td></tr>`).join('')
       : `<tr><td colspan="4" style="text-align:center;">Press [F2] to Create Party</td></tr>`;
-    document.getElementById('partySearchPopup').style.display = 'block';
+    positionPopupBelowInput(document.getElementById('partySearchPopup'), document.getElementById('partyName'));
   }
 
   function showPartyDatabaseDetails(party) {
@@ -2631,24 +4031,18 @@
     document.getElementById('partyName').value = p.name;
     if (p.contact && document.getElementById('partyMobile')) document.getElementById('partyMobile').value = p.contact;
     showPartyDatabaseDetails(p);
-    showPatientLastSalesRecord(p.name);
     document.getElementById('partySearchPopup').style.display = 'none';
     moveStepForward(document.getElementById('partyName'));
   }
 
   let filteredItems = [], itemSearchIdx = 0;
-  function filterAndShowItemsPopup(rawText) {
-    const q = String(rawText || '').trim().replace(/^%+/, '').toLowerCase();
+  document.getElementById('entryItem').addEventListener('input', function() {
+    const raw = this.value.trim();
+    if (!raw) { document.getElementById('searchPopup').style.display = 'none'; return; }
+    const q = raw.replace(/^%+/, '').toLowerCase();
     itemSearchIdx = 0;
     filteredItems = inventoryDB.filter(it => !q || it.name.toLowerCase().includes(q));
     renderItemSearchPopup();
-  }
-
-  document.getElementById('entryItem').addEventListener('input', function() {
-    filterAndShowItemsPopup(this.value);
-  });
-  document.getElementById('entryItem').addEventListener('focus', function() {
-    if (inventoryDB.length > 0) filterAndShowItemsPopup(this.value);
   });
 
   function renderItemSearchPopup() {
@@ -2658,7 +4052,7 @@
           return `<tr class="${i === itemSearchIdx ? 'selected' : ''}" onclick="selectSearchItem(${i})"><td><strong>${it.name}</strong></td><td>${it.category||'-'}</td><td>${it.packing||'1x10'}</td><td>${it.company||'-'}</td><td>${it.rack||'-'}</td><td>${it.gst}%</td><td>₹${it.mrp||0}</td><td class="num">${stk} Pcs</td></tr>`;
         }).join('')
       : `<tr><td colspan="8" style="text-align:center;">Press [F2] to Create Item</td></tr>`;
-    document.getElementById('searchPopup').style.display = 'block';
+    positionPopupBelowInput(document.getElementById('searchPopup'), document.getElementById('entryItem'));
   }
 
   function selectSearchItem(idx) {
@@ -2666,9 +4060,6 @@
     activeItemObj = it;
     document.getElementById('entryItem').value = it.name;
     document.getElementById('searchPopup').style.display = 'none';
-    const currentParty = document.getElementById('partyName').value.trim();
-    showPatientLastSalesRecord(currentParty, it.name);
-
     if (activeBillType === 'Sale' && it.batches && it.batches.length > 0) openBatchModal(it);
     else {
       document.getElementById('entryRate').value = (it.purRate || 0).toFixed(2);
@@ -2871,7 +4262,6 @@
     activeBillRows = []; renderBillGrid();
     ['partyName', 'purBillNo', 'partyMobile'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     ['subTaxable', 'totalGst', 'grandTotal'].forEach(id => document.getElementById(id).value = '0.00');
-    document.getElementById('lastSalesPopup').style.display = 'none';
     showPartyDatabaseDetails(null);
     updateInvoiceNumberSequence();
   }
@@ -2887,20 +4277,65 @@
     const bal = parseFloat(document.getElementById('pm_balance').value) || 0, bType = document.getElementById('pm_balType').value;
     if (!name) return;
     ledgersDB.push({ name, group, type: bType === 'Cr' ? 'Liability' : 'Asset', dr: bType === 'Dr' ? bal : 0, cr: bType === 'Cr' ? bal : 0, station: document.getElementById('pm_station').value, contact: document.getElementById('pm_contact').value, address: document.getElementById('pm_address').value, licence: document.getElementById('pm_licence').value, gstin: document.getElementById('pm_gstin').value.toUpperCase() });
-    syncStorage(); closePartyModal(); document.getElementById('partyName').value = name;
+    syncStorage();
+    spPopulatePartyDropdown(name);
+    closePartyModal();
+    if (document.getElementById('partyName')) document.getElementById('partyName').value = name;
   }
 
   function openItemMasterModal(isEdit, val) {
     populateItemMasterDropdowns();
+    document.getElementById('im_spRowIndex').value = '';
     document.getElementById('im_name').value = val || '';
     document.getElementById('itemMasterModal').style.display = 'flex';
     setTimeout(() => document.getElementById('im_name').focus(), 40);
   }
-  function closeItemModal() { document.getElementById('itemMasterModal').style.display = 'none'; }
+  function closeItemModal() {
+    document.getElementById('im_spRowIndex').value = '';
+    document.getElementById('itemMasterModal').style.display = 'none';
+  }
   function saveItemMasterRecord() {
     const name = document.getElementById('im_name').value.trim(); if (!name) return;
-    inventoryDB.push({ name, category: document.getElementById('im_category').value, company: document.getElementById('im_company').value, packing: document.getElementById('im_packing').value, convQty: parseInt(document.getElementById('im_convQty').value) || 10, rack: document.getElementById('im_rack').value, hsn: document.getElementById('im_hsn').value, gst: parseFloat(document.getElementById('im_gst').value) || 12, purRate: parseFloat(document.getElementById('im_purRate').value) || 0, mrp: parseFloat(document.getElementById('im_mrp').value) || 0, batches: [] });
-    syncStorage(); closeItemModal(); document.getElementById('entryItem').value = name;
+    const packing = document.getElementById('im_packing').value || '1x10';
+    const convQty = parseInt(document.getElementById('im_convQty').value) || 10;
+    const hsn = document.getElementById('im_hsn').value || '3004';
+    const gst = parseFloat(document.getElementById('im_gst').value) || 12;
+    const purRate = parseFloat(document.getElementById('im_purRate').value) || 0;
+    const mrp = parseFloat(document.getElementById('im_mrp').value) || 0;
+
+    inventoryDB.push({
+      name,
+      category: document.getElementById('im_category').value,
+      company: document.getElementById('im_company').value,
+      packing, convQty,
+      rack: document.getElementById('im_rack').value,
+      hsn, gst, purRate, mrp,
+      batches: []
+    });
+    syncStorage();
+
+    const spRowIdxStr = document.getElementById('im_spRowIndex').value;
+    if (spRowIdxStr !== '') {
+      const idx = parseInt(spRowIdxStr, 10);
+      const row = spImportRows[idx];
+      if (row) {
+        row.masterItemName = name;
+        row.extractedName = name;
+        row.isMatched = true;
+        row.pack = packing;
+        row.hsn = hsn;
+        row.gst = gst;
+        row.rate = purRate;
+        row.mrp = mrp;
+        spRecalculateRow(idx);
+      }
+      spRenderPurchaseTable();
+      spShowToast(`Manually created "${name}" in DHRUVA Item Master!`, 'success');
+    } else if (document.getElementById('entryItem')) {
+      document.getElementById('entryItem').value = name;
+    }
+
+    closeItemModal();
   }
 
   function openSubMaster(type) {
@@ -2917,8 +4352,10 @@
 
   function openB2CSView() {
     currentActiveScreen = 'b2cs';
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    ['screenDash', 'screenGateway', 'screenBilling', 'screenVoucher', 'screenReports', 'screenLedger', 'screenGst1', 'screenImport', 'screenItemRegister', 'screenB2CS'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    hideAllPopups();
+    setSidebarMenuVisible(false);
+    setActiveSidebarBtn('navBtnB2cs');
+    ['screenDash', 'screenGateway', 'screenBilling', 'screenSmartPurchase', 'screenVoucher', 'screenReports', 'screenLedger', 'screenGst1', 'screenImport', 'screenItemRegister', 'screenB2CS'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     document.getElementById('screenB2CS').style.display = 'block';
     renderB2CSView();
   }
@@ -2998,7 +4435,7 @@
   }
 
   function openSalePrintPreview() {
-    document.getElementById('printSheetContainer').innerHTML = `<div class="pf-a4"><h2>${firmDetailsDB.name || 'DOORA MEDICAL STORE'}</h2><p>Invoice: ${document.getElementById('displayInvNo').value} | Party: ${document.getElementById('partyName').value}</p><table class="pf-table"><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${activeBillRows.map(r => `<tr><td>${r.item}</td><td>${r.qty}</td><td>${r.rate}</td><td>${r.amount.toFixed(2)}</td></tr>`).join('')}</tbody></table><h3>Grand Total: ₹${document.getElementById('grandTotal').value}</h3></div>`;
+    document.getElementById('printSheetContainer').innerHTML = `<div class="pf-a4"><h2>${firmDetailsDB.name || 'MEDICAL STORE'}</h2><p>Invoice: ${document.getElementById('displayInvNo').value} | Party: ${document.getElementById('partyName').value}</p><table class="pf-table"><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${activeBillRows.map(r => `<tr><td>${r.item}</td><td>${r.qty}</td><td>${r.rate}</td><td>${r.amount.toFixed(2)}</td></tr>`).join('')}</tbody></table><h3>Grand Total: ₹${document.getElementById('grandTotal').value}</h3></div>`;
     document.getElementById('printPreviewModal').style.display = 'flex';
   }
   function closeSalePrintPreview() { document.getElementById('printPreviewModal').style.display = 'none'; }
@@ -3072,17 +4509,6 @@
     return false;
   }
 
-  document.addEventListener('click', function(e) {
-    if (!e.target.closest('#entryItem') && !e.target.closest('#searchPopup')) {
-      const sp = document.getElementById('searchPopup');
-      if (sp) sp.style.display = 'none';
-    }
-    if (!e.target.closest('#partyName') && !e.target.closest('#partySearchPopup')) {
-      const pp = document.getElementById('partySearchPopup');
-      if (pp) pp.style.display = 'none';
-    }
-  });
-
   document.addEventListener('keydown', function(e) {
     const active = document.activeElement;
     const partyPopup = document.getElementById('partySearchPopup');
@@ -3096,19 +4522,9 @@
     const printModal = document.getElementById('printPreviewModal');
     const f9Modal = document.getElementById('f9ItemHistoryModal');
     const regModal = document.getElementById('regActionModal');
+    const spRawModal = document.getElementById('spRawTextModal');
 
-    if (f9Modal && f9Modal.style.display === 'flex') {
-      if (e.key === 'Escape' || e.key === 'F9') { e.preventDefault(); closeF9Modal(); return; }
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        const tabs = Array.from(document.querySelectorAll('#f9ItemHistoryModal .f9-tab'));
-        const curIdx = tabs.findIndex(t => t.classList.contains('active'));
-        const nextIdx = (curIdx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-        switchF9Tab(null, tabs[nextIdx].dataset.pane);
-        return;
-      }
-      return;
-    }
+    if (spRawModal && spRawModal.style.display === 'flex' && e.key === 'Escape') { e.preventDefault(); spRawModal.style.display = 'none'; return; }
 
     if (batchModal && batchModal.style.display === 'flex') {
       if (e.key === 'ArrowDown') { e.preventDefault(); if (currentBatchList.length) { activeBatchIndex = (activeBatchIndex + 1) % currentBatchList.length; renderBatchModalList(); } return; }
@@ -3138,6 +4554,7 @@
       { el: fyModal, nav: '#financialYearModal .fy-nav', close: closeFinancialYearForm },
       { el: resetModal, nav: null, close: closeResetModal },
       { el: printModal, nav: null, close: closeSalePrintPreview },
+      { el: f9Modal, nav: null, close: closeF9Modal },
       { el: regModal, nav: null, close: closeRegActionModal }
     ];
 
@@ -3163,18 +4580,8 @@
       }
     }
 
-    // F9 inside Billing Item/Qty/Rate/Disc/MRP bar opens 4-Tab Purchase/Sale History Modal
-    if (e.key === 'F9') {
-      e.preventDefault();
-      if (currentActiveScreen === 'billing' && active && active.classList.contains('item-entry-field')) {
-        openF9ItemHistoryModal();
-      } else {
-        openBilling('Purchase');
-      }
-      return;
-    }
-
     if (e.key === 'F8') { e.preventDefault(); openBilling('Sale'); return; }
+    if (e.key === 'F9' && (!active || !active.id || !active.id.includes('entry'))) { e.preventDefault(); openBilling('Purchase'); return; }
     if (e.key === 'F2') {
       e.preventDefault();
       if (active && active.id === 'entryItem') openItemMasterModal(false, active.value);
@@ -3192,9 +4599,12 @@
         if (active.id === 'btnSaveBill') return;
         e.preventDefault();
         if (active.id === 'partyName' && active.value.trim()) {
-          const matched = ledgersDB.find(l => l.name.toLowerCase() === active.value.trim().toLowerCase());
-          if (matched) showPartyDatabaseDetails(matched);
-          showPatientLastSalesRecord(active.value.trim());
+          const saleTypeEl = document.getElementById('docSaleType');
+          const isB2C = activeBillType === 'Sale' && saleTypeEl && saleTypeEl.value === 'Retail';
+          if (!isB2C) {
+            const matched = ledgersDB.find(l => l.name.toLowerCase() === active.value.trim().toLowerCase());
+            if (matched) showPartyDatabaseDetails(matched);
+          }
         }
         if (active.id === 'purBillNo' && !checkDuplicatePurchaseBill()) return;
         moveStepForward(active);
@@ -3261,8 +4671,59 @@
         moveGroupFocus('#svFilterBox .sv-nav', active, 1);
         return;
       }
+
+      // Keyboard navigation for Trial Balance, Balance Sheet, P&L and Drill-Down levels
+      if (!document.getElementById('svFilterBox')) {
+        if (finDrillStack.length > 0) {
+          const curLevel = finDrillStack[finDrillStack.length - 1];
+          const len = (curLevel && curLevel.rows) ? curLevel.rows.length : 0;
+          if (e.key === 'ArrowDown' && len > 0) {
+            e.preventDefault();
+            finSelectedRowIdx = (finSelectedRowIdx + 1) % len;
+            highlightFinancialSelectedRow();
+            return;
+          }
+          if (e.key === 'ArrowUp' && len > 0) {
+            e.preventDefault();
+            finSelectedRowIdx = (finSelectedRowIdx - 1 + len) % len;
+            highlightFinancialSelectedRow();
+            return;
+          }
+          if (e.key === 'Enter' && len > 0 && (!active || active.tagName !== 'INPUT')) {
+            e.preventDefault();
+            executeDrillRowAction(finSelectedRowIdx);
+            return;
+          }
+        } else if (activeFinReportType === 'tb' || activeFinReportType === 'bs') {
+          const rootList = activeFinReportType === 'tb' ? tbRootRows : bsRootRows;
+          if (e.key === 'ArrowDown' && rootList.length > 0) {
+            e.preventDefault();
+            finSelectedRowIdx = (finSelectedRowIdx + 1) % rootList.length;
+            highlightFinancialSelectedRow();
+            return;
+          }
+          if (e.key === 'ArrowUp' && rootList.length > 0) {
+            e.preventDefault();
+            finSelectedRowIdx = (finSelectedRowIdx - 1 + rootList.length) % rootList.length;
+            highlightFinancialSelectedRow();
+            return;
+          }
+          if (e.key === 'Enter' && rootList.length > 0 && (!active || active.tagName !== 'INPUT')) {
+            e.preventDefault();
+            const row = rootList[finSelectedRowIdx];
+            if (row) drillDownIntoGroup(row.key, row.name);
+            return;
+          }
+        } else if (activeFinReportType === 'pl' && e.key === 'Enter' && (!active || active.tagName !== 'INPUT')) {
+          e.preventDefault();
+          drillDownIntoGroup('PROFIT_LOSS_AC', 'Profit & Loss A/c');
+          return;
+        }
+      }
+
       if (e.key === 'Escape') {
         e.preventDefault();
+        if (stepBackFinancialDrillDown()) return;
         if (active && active.classList.contains('sv-nav')) {
           if (!moveGroupFocus('#svFilterBox .sv-nav', active, -1)) showScreen('dash');
         } else {
@@ -3278,10 +4739,306 @@
     }
   });
 
+
+  /* =========================================================================
+     SMART SALE FROM PDF / PHOTO / JPEG / JPG (AUTO BATCH & EXPIRY FROM STOCK)
+     ========================================================================= */
+  let ssParsedRows = [];
+
+  function handleSwitchSmartImport() {
+    if (activeBillType === 'Sale') {
+      openSmartSaleImportModal();
+    } else {
+      openSmartPurchaseScreen();
+    }
+  }
+
+  function openSmartSaleImportModal() {
+    ssParsedRows = [];
+    const st = document.getElementById('ssStatusBar');
+    if (st) st.style.display = 'none';
+    const tbody = document.getElementById('ssPreviewTbody');
+    if (tbody) tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:16px; color:#64748b;">Upar <strong>Select PDF / Photo / JPEG / JPG</strong> button se file chunein.</td></tr>`;
+    document.getElementById('smartSaleImportModal').style.display = 'flex';
+  }
+
+  function closeSmartSaleImportModal() {
+    document.getElementById('smartSaleImportModal').style.display = 'none';
+  }
+
+  async function ssExtractPdfWithCanvasOcr(file, onProgress) {
+    if (!window.pdfjsLib || typeof Tesseract === 'undefined') return '';
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const worker = await Tesseract.createWorker('eng');
+    let ocrText = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const viewport = page.getViewport({ scale: 2.0 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      if (onProgress) onProgress(`OCR Page ${p}/${pdf.numPages}...`);
+      const res = await worker.recognize(canvas);
+      ocrText += (res.data && res.data.text ? res.data.text : '') + '\n';
+    }
+    await worker.terminate();
+    return ocrText;
+  }
+
+  async function ssHandleFileUpload(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const statusBar = document.getElementById('ssStatusBar');
+    const statusText = document.getElementById('ssStatusText');
+    statusBar.style.display = 'block';
+    statusText.textContent = `Reading "${file.name}"...`;
+
+    try {
+      let rawText = '';
+      let structuredItems = [];
+
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        const pdfRes = await spExtractStructuredFromPDF(file);
+        rawText = (pdfRes.rawText || '').trim();
+        structuredItems = Array.isArray(pdfRes.items) ? pdfRes.items : [];
+
+        if (!rawText || rawText.replace(/[^A-Za-z0-9]/g, '').length < 15) {
+          statusText.textContent = `Scanned PDF detected — running OCR on "${file.name}"...`;
+          rawText = await ssExtractPdfWithCanvasOcr(file, (msg) => {
+            statusText.textContent = msg;
+          });
+        }
+      } else if (file.type.startsWith('image/')) {
+        const ocrRes = await spExtractStructuredFromImage(file, (p) => {
+          statusText.textContent = `OCR Reading "${file.name}": ${Math.round(p * 100)}%...`;
+        });
+        rawText = ocrRes.rawText || '';
+        structuredItems = Array.isArray(ocrRes.items) ? ocrRes.items : [];
+      } else {
+        throw new Error('Please choose a PDF, Photo, JPEG, or JPG file.');
+      }
+
+      ssParseAndPreviewLines(rawText, structuredItems);
+      statusText.textContent = `"${file.name}" read — ${ssParsedRows.length} item(s) set with auto Batch & Expiry from stock.`;
+    } catch (err) {
+      statusText.textContent = `Error: ${err.message}`;
+    }
+  }
+
+  function ssPickBatchAndExpiryFromStock(invItem, neededQty) {
+    const batches = Array.isArray(invItem.batches) ? invItem.batches : [];
+    const availBatch = batches.find(b => (parseFloat(b.stock) || 0) >= (neededQty || 0))
+      || batches.find(b => (parseFloat(b.stock) || 0) > 0)
+      || batches[0]
+      || null;
+
+    const totalAvailPcs = batches.reduce((s, b) => s + (parseFloat(b.stock) || 0), 0);
+    const conv = Math.max(1, parseInt(invItem.convQty, 10) || 1);
+    const batchNo = (availBatch && availBatch.batchNo) ? String(availBatch.batchNo) : 'AUTO-BATCH';
+    const expStr = (availBatch && availBatch.exp) ? String(availBatch.exp) : '';
+    const mrpStrip = parseFloat((availBatch && availBatch.mrp) || invItem.mrp || 0) || 0;
+    const defaultRate = mrpStrip > 0 ? (mrpStrip / conv) : (parseFloat(invItem.purRate) || 0);
+
+    return { batchNo, expStr, totalAvailPcs, mrpStrip, defaultRate };
+  }
+
+  function ssNormalizeFuzzyName(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/\btab(let)?\b/g, 'tab')
+      .replace(/\b(syp|syrup|psyp)\b/g, 'syp')
+      .replace(/\bcap(sule)?\b/g, 'cap')
+      .replace(/\binj(ection)?\b/g, 'inj')
+      .replace(/[^a-z0-9]/g, '');
+  }
+
+  function ssMatchInventoryItem(rawName) {
+    const clean = String(rawName || '').toLowerCase().replace(/[^a-z0-9\s%.-]/gi, ' ').trim();
+    if (!clean) return null;
+
+    let exact = inventoryDB.find(it => String(it.name || '').toLowerCase().trim() === clean);
+    if (exact) return exact;
+
+    const tokens = clean.split(/\s+/).filter(Boolean);
+    let tokenMatch = inventoryDB.find(it => {
+      const target = String(it.name || '').toLowerCase();
+      return tokens.every(tk => target.includes(tk));
+    });
+    if (tokenMatch) return tokenMatch;
+
+    const normRaw = ssNormalizeFuzzyName(rawName);
+    if (normRaw.length >= 3) {
+      return inventoryDB.find(it => {
+        const normInv = ssNormalizeFuzzyName(it.name);
+        return normInv.includes(normRaw) || normRaw.includes(normInv.slice(0, Math.min(4, normInv.length)));
+      }) || null;
+    }
+    return null;
+  }
+
+  function ssBuildRowFromEntry(rawItemName, qtyVal, thirdNumVal, isExplicitRate = false, explicitGst = null) {
+    const qty = parseFloat(qtyVal) || 1;
+    const thirdNum = parseFloat(thirdNumVal) || 0;
+    const invItem = ssMatchInventoryItem(rawItemName);
+    const stockInfo = invItem ? ssPickBatchAndExpiryFromStock(invItem, qty) : {
+      batchNo: 'AUTO-BATCH', expStr: '', totalAvailPcs: 0, mrpStrip: 0, defaultRate: 0
+    };
+
+    let amount = thirdNum;
+    let rate = qty > 0 ? +(amount / qty).toFixed(2) : 0;
+    if (isExplicitRate && thirdNum > 0) {
+      rate = +thirdNum.toFixed(2);
+      amount = +(qty * rate).toFixed(2);
+    }
+
+    const gstPct = (explicitGst !== null && !isNaN(parseFloat(explicitGst)))
+      ? parseFloat(explicitGst)
+      : (invItem ? (parseFloat(invItem.gst) || 12) : 12);
+
+    const taxable = +(amount / (1 + gstPct / 100)).toFixed(2);
+    const gstAmt = +(amount - taxable).toFixed(2);
+
+    return {
+      rawName: rawItemName,
+      item: invItem ? invItem.name : rawItemName,
+      matched: !!invItem,
+      batch: stockInfo.batchNo,
+      exp: stockInfo.expStr,
+      availPcs: stockInfo.totalAvailPcs,
+      qty,
+      free: 0,
+      rate,
+      disc: 0,
+      gstPct,
+      taxable,
+      gstAmt,
+      amount: +amount.toFixed(2),
+      mrp: stockInfo.mrpStrip
+    };
+  }
+
+  function ssParseAndPreviewLines(rawText, structuredItems = []) {
+    const rows = [];
+
+    if (Array.isArray(structuredItems) && structuredItems.length > 0) {
+      structuredItems.forEach(st => {
+        if (!st || !st.name) return;
+        const amt = parseFloat(st.amount) || ((parseFloat(st.qty) || 1) * (parseFloat(st.rate) || 0));
+        rows.push(ssBuildRowFromEntry(st.name, st.qty || 1, amt, false, st.gst));
+      });
+    }
+
+    if (rows.length === 0) {
+      const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const itemLines = [];
+      const numLines = [];
+
+      for (const line of lines) {
+        if (/^(item|medicine|s\.?no|sr\.?no|qty|qiy|amt|amount|total|grand|gst|bill|date|party|page|scan|whatsapp)$/i.test(line)) continue;
+
+        // 1. Same-line 3-column pattern: "Eizi m tab 10 100" or "OLDEX P SYP - 2 - 150"
+        const mDash = line.match(/^(.+?)[-–—|:]+\s*(\d+(?:\.\d+)?)\s*[-–—|:@x×*]+\s*(\d+(?:\.\d+)?)/i);
+        const mSpace = !mDash ? line.match(/^([A-Za-z][A-Za-z0-9\s%./()-]{1,45}?)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)(?:\s|$)/) : null;
+        const match = mDash || mSpace;
+        if (match) {
+          const rawItemName = match[1].replace(/[-–—|:]+$/g, '').trim();
+          const isRate = /@|rate/i.test(line);
+          rows.push(ssBuildRowFromEntry(rawItemName, match[2], match[3], isRate, null));
+          continue;
+        }
+
+        // 2. Column-wise / OCR-split fallback: collect pure numbers and item text lines
+        if (/^\d+(?:\.\d+)?$/.test(line.replace(/[,₹]/g, '').trim())) {
+          numLines.push(parseFloat(line.replace(/[,₹]/g, '').trim()));
+        } else if (/[A-Za-z]{2,}/.test(line)) {
+          itemLines.push(line);
+        }
+      }
+
+      if (rows.length === 0 && itemLines.length > 0 && numLines.length >= 2) {
+        // Pair each item line with (Qty, Amt) from extracted numbers
+        const pairCount = Math.min(itemLines.length, Math.floor(numLines.length / 2));
+        for (let i = 0; i < pairCount; i++) {
+          const qtyVal = numLines[i * 2];
+          const amtVal = numLines[i * 2 + 1];
+          rows.push(ssBuildRowFromEntry(itemLines[i], qtyVal, amtVal, false, null));
+        }
+      }
+    }
+
+    ssParsedRows = rows;
+    ssRenderPreviewTable();
+  }
+
+  function ssRenderPreviewTable() {
+    const tbody = document.getElementById('ssPreviewTbody');
+    if (!tbody) return;
+    if (!ssParsedRows.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:14px; color:#64748b;">File mein koi item line detect nahi hui.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = ssParsedRows.map((r, idx) => `
+      <tr style="background:${r.matched ? '#ffffff' : '#fff1f2'};">
+        <td>${idx + 1}</td>
+        <td>
+          <strong>${spEscapeHtml(r.item)}</strong>
+          ${r.matched
+            ? '<span style="font-size:9.5px; background:#dcfce7; color:#166534; padding:1px 5px; border-radius:4px; margin-left:4px;">Stock Matched</span>'
+            : '<span style="font-size:9.5px; background:#fee2e2; color:#b91c1c; padding:1px 5px; border-radius:4px; margin-left:4px;">Not in Master</span>'}
+        </td>
+        <td><strong>${spEscapeHtml(r.batch)}</strong></td>
+        <td>${spEscapeHtml(r.exp || '-')}</td>
+        <td class="num">${r.availPcs} Pcs</td>
+        <td class="num"><strong>${r.qty}</strong></td>
+        <td class="num">₹${r.rate.toFixed(2)}</td>
+        <td class="num">${r.gstPct}%</td>
+        <td class="num"><strong>₹${r.amount.toFixed(2)}</strong></td>
+      </tr>
+    `).join('');
+  }
+
+  function ssApplyToSaleBillingGrid() {
+    if (!ssParsedRows.length) {
+      alert('Pehle PDF / Photo / JPG file select karein!');
+      return;
+    }
+    ssParsedRows.forEach(r => {
+      activeBillRows.push({
+        item: r.item,
+        batch: r.batch,
+        exp: r.exp,
+        qty: r.qty,
+        free: r.free || 0,
+        rate: r.rate,
+        disc: r.disc || 0,
+        gstPct: r.gstPct,
+        taxable: r.taxable,
+        gstAmt: r.gstAmt,
+        amount: r.amount,
+        mrp: r.mrp,
+        marginAmt: 0,
+        marginPct: 0
+      });
+    });
+    renderBillGrid();
+    calcBillTotals();
+    closeSmartSaleImportModal();
+    spShowToast(`${ssParsedRows.length} item(s) Sale Bill mein auto Batch & Expiry ke saath add ho gaye!`, 'success');
+  }
+
   // Boot
   showScreen('dash');
   applyFirmDetailsToUI();
   populateDoctorDropdown();
+  spPopulatePartyDropdown();
+  document.getElementById('spPurchaseDate').value = new Date().toISOString().split('T')[0];
+  spRenderPurchaseTable();
   refreshDashboard();
   loadERPFromGoogleSheet(false);
 </script>
