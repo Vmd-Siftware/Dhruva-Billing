@@ -735,6 +735,7 @@
     <button type="button" id="navBtnBs" class="nav-btn" onclick="openBalanceSheetScreen()">📋 Balance Sheet</button>
     <button type="button" id="navBtnGateway" class="nav-btn" onclick="showScreen('gateway')">🏛️ Gatway Menu</button>
     <button type="button" id="navBtnImport" class="nav-btn" onclick="showScreen('import')">📂 Master Import</button>
+    <button type="button" id="navBtnFirmMaster" class="nav-btn" onclick="openFirmMasterScreen()">🏢 Firm &amp; Web API</button>
     <button type="button" id="navBtnFy" class="nav-btn" onclick="openFinancialYearForm()">⚙️ Financial Year</button>
     <button type="button" id="navBtnSync" class="nav-btn" style="background:rgba(37,99,235,0.35); border-color:#60a5fa;" onclick="manualSyncFromSheet()">☁️ Sync Sheet</button>
     <button type="button" id="navBtnRestore" class="nav-btn danger-btn" onclick="openResetModal()">🔄 Restore</button>
@@ -891,6 +892,7 @@
         <div style="display:flex; gap:8px; align-items:center;">
           <button type="button" class="action-btn btn-cyan" id="btnSwitchSmartPur" style="display:none; padding:3px 9px; font-size:11px;" onclick="handleSwitchSmartImport()">📄 Switch to PDF / Image / Photo Import</button>
           <button type="button" class="action-btn btn-orange" id="btnSaleModify" style="display:none; padding:3px 8px; font-size:11px;" onclick="promptSaleModify()">✏️ Bill Modify</button>
+          <button type="button" class="action-btn btn-danger" id="btnSaleDelete" style="display:none; padding:3px 8px; font-size:11px;" onclick="promptSaleDelete()">🗑️ Bill Delete</button>
           <span style="font-size:11px; color:#475569; font-weight:bold;">[Enter] Next | [Esc] Back | [F2] New Master | [End] Discount</span>
         </div>
       </div>
@@ -1085,11 +1087,106 @@
       </div>
     </div>
 
+    
+    <!-- SCREEN 11: FIRM DETAILS, WEB API OPERATION & START/END DATE MASTER -->
+    <div id="screenFirmMaster" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <h3 style="margin:0; color:#164ea8;">🏢 Multi-Firm Details, Web API &amp; Start/End Date Control</h3>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="action-btn btn-cyan" onclick="loadFirmsFromMasterSheet(true)">🔄 Load Firms from Sheet</button>
+          <button type="button" class="action-btn btn-orange" onclick="toggleAppsScriptBox()">📜 Apps Script Code</button>
+          <button type="button" class="action-btn btn-secondary" onclick="showScreen('dash')">⬅ Dashboard (Esc)</button>
+        </div>
+      </div>
+
+      <div class="sp-card" style="padding:10px 12px; margin-bottom:8px;">
+        <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:8px;">
+          <div class="field-group">
+            <label>Firm Name *</label>
+            <input type="text" id="fm_name" class="fm-nav" placeholder="e.g. Garg Medical Agency">
+          </div>
+          <div class="field-group">
+            <label>Owner / Firm Gmail ID</label>
+            <input type="email" id="fm_gmail" class="fm-nav" placeholder="firm@gmail.com">
+          </div>
+          <div class="field-group">
+            <label>Mobile / Contact No.</label>
+            <input type="text" id="fm_contact" class="fm-nav" maxlength="15" placeholder="9411961610">
+          </div>
+          <div class="field-group" style="grid-column: span 2;">
+            <label>Address</label>
+            <input type="text" id="fm_address" class="fm-nav" placeholder="Delhi Gate, Agra">
+          </div>
+          <div class="field-group">
+            <label>Licence No. &amp; GSTIN</label>
+            <div style="display:flex; gap:4px;">
+              <input type="text" id="fm_licence" class="fm-nav" placeholder="DL No.">
+              <input type="text" id="fm_gstin" class="fm-nav" maxlength="15" placeholder="GSTIN">
+            </div>
+          </div>
+          <div class="field-group" style="grid-column: span 2;">
+            <label>Firm Web API URL (Apps Script .../exec)</label>
+            <input type="text" id="fm_webApi" class="fm-nav" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <div class="field-group">
+            <label>Status</label>
+            <select id="fm_status" class="fm-nav">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="BLOCKED">BLOCKED</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Start Date</label>
+            <input type="date" id="fm_startDate" class="fm-nav">
+          </div>
+          <div class="field-group">
+            <label>End Date (Limit Upto)</label>
+            <input type="date" id="fm_endDate" class="fm-nav">
+          </div>
+          <div style="display:flex; gap:6px; align-items:flex-end;">
+            <button type="button" class="action-btn btn-green fm-nav" style="flex:1;" onclick="saveFirmAndCreateSheet()">💾 Save Firm &amp; Create Sheet</button>
+            <button type="button" class="action-btn btn-secondary" onclick="clearFirmForm()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="fmAppsScriptBox" class="sp-card" style="display:none; padding:10px 12px; margin-bottom:8px; background:#0f172a; color:#e2e8f0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="color:#67e8f9;">Google Apps Script Code (Paste in Extensions &gt; Apps Script &amp; Deploy Web App)</strong>
+          <button type="button" class="action-btn btn-green" style="padding:3px 10px; font-size:11px;" onclick="copyFirmAppsScriptCode()">📋 Copy Script</button>
+        </div>
+        <textarea id="fmAppsScriptTextarea" rows="10" readonly style="background:#1e293b; color:#f8fafc; font-family:Consolas,monospace; font-size:11px;"></textarea>
+      </div>
+
+      <div class="table-box" style="max-height:260px;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Firm Name</th>
+              <th>Gmail ID</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Status</th>
+              <th>Web API URL</th>
+              <th style="text-align:center;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="fmTableBody">
+            <tr><td colspan="8" style="text-align:center; padding:12px; color:#64748b;">No firms added yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- SCREEN 4: ITEM STOCK REGISTER -->
     <div id="screenItemRegister" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
         <h3 style="margin:0; color:#164ea8;">📦 Stock Control — Item Stock Register (F4 Ledger)</h3>
-        <button type="button" class="action-btn btn-secondary" onclick="window.print()">🖨️ Print Register</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="action-btn btn-cyan" onclick="exportItemRegisterExcel()">📥 Export Excel</button>
+          <button type="button" class="action-btn btn-orange" onclick="exportItemRegisterPDF()">📄 Export PDF</button>
+        </div>
       </div>
       <div style="display:grid; grid-template-columns: 2fr 130px 130px 100px; gap:8px; background:#fff; padding:8px; border:1px solid var(--border); border-radius:6px; margin-bottom:10px; align-items:flex-end;">
         <div class="field-group"><label>Select Medicine / Item</label><select id="selRegItem" class="reg-nav" onchange="renderItemRegister()"></select></div>
@@ -1098,7 +1195,7 @@
         <div><button type="button" class="action-btn btn-green reg-nav" style="width:100%;" onclick="renderItemRegister()">Filter</button></div>
       </div>
       <div class="table-box" style="max-height: 400px;">
-        <table><thead><tr><th>Bill No.</th><th>Date</th><th>Particulars</th><th class="num">Receive</th><th class="num">Issue</th><th class="num">Balance</th></tr></thead><tbody id="itemRegTableBody"></tbody></table>
+        <table><thead><tr><th>Bill No.</th><th>Date</th><th>Particulars</th><th class="num">Receive</th><th class="num">Issue</th><th class="num">Balance</th><th style="text-align:center;">Action</th></tr></thead><tbody id="itemRegTableBody"></tbody></table>
       </div>
     </div>
 
@@ -1144,11 +1241,6 @@
 
     <!-- SCREEN 7: PARTY LEDGER STATEMENT -->
     <div id="screenLedger" style="display: none;">
-      <div style="background:#ffffff; border:1px solid var(--border); padding:8px 12px; margin-bottom:8px; border-radius:6px;">
-        <div id="lblFirmName" style="font-size:15px;font-weight:800;color:#12345a;">-</div>
-        <div id="lblFirmAddress" style="font-size:11.5px;color:#334155;margin-top:2px;">-</div>
-        <div style="font-size:11.5px;color:#334155;margin-top:2px;">Mob: <span id="lblFirmMobile">-</span> | GSTIN: <span id="lblFirmGstin">-</span> | DL: <span id="lblFirmDl">-</span></div>
-      </div>
       <div style="background:#fff; border:1px solid var(--border); padding:8px 12px; margin-bottom:10px; border-radius:6px;">
         <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:13px; color:#164ea8;">
           <div>Ledger : <span id="lblLedgerTitle" style="color:#000;">-</span></div>
@@ -1156,14 +1248,16 @@
         </div>
         <div style="font-size:11.5px; color:#334155; margin-top:3px;">Address : <span id="lblLedgerAddress">-</span> | Mob. : <span id="lblLedgerMobile">-</span></div>
       </div>
-      <div style="display:grid; grid-template-columns: 2fr 130px 130px 90px; gap:8px; background:#fff; padding:8px; border:1px solid var(--border); border-radius:6px; margin-bottom:10px; align-items:flex-end;">
+      <div style="display:grid; grid-template-columns: 2fr 125px 125px 80px auto auto; gap:6px; background:#fff; padding:8px; border:1px solid var(--border); border-radius:6px; margin-bottom:10px; align-items:flex-end;">
         <div class="field-group"><label>Select Party Ledger</label><select id="selLedgerParty" class="led-nav" onchange="renderPartyLedger()"></select></div>
         <div class="field-group"><label>From Date</label><input type="date" id="ledgerFromDate" class="led-nav" onchange="renderPartyLedger()"></div>
         <div class="field-group"><label>To Date</label><input type="date" id="ledgerToDate" class="led-nav" onchange="renderPartyLedger()"></div>
         <div><button type="button" class="action-btn btn-green led-nav" style="width:100%;" onclick="renderPartyLedger()">Filter</button></div>
+        <div><button type="button" class="action-btn btn-cyan" onclick="exportPartyLedgerExcel()">📥 Export Excel</button></div>
+        <div><button type="button" class="action-btn btn-orange" onclick="exportPartyLedgerPDF()">📄 Export PDF</button></div>
       </div>
       <div class="table-box">
-        <table><thead><tr><th>Date</th><th>Type</th><th>Narration / Particulars</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead><tbody id="ledgerTableBody"></tbody></table>
+        <table><thead><tr><th>Date</th><th>Type</th><th>Narration / Particulars</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th><th style="text-align:center;">Action</th></tr></thead><tbody id="ledgerTableBody"></tbody></table>
       </div>
     </div>
 
@@ -1665,7 +1759,9 @@
           contact: String(r[6] || ""),
           address: String(r[7] || ""),
           licence: String(r[8] || ""),
-          gstin: String(r[9] || "")
+          gstin: String(r[9] || ""),
+          openDr: parseFloat(r[10]) || 0,
+          openCr: parseFloat(r[11]) || 0
         }));
         localStorage.setItem("erp_tally_ledgers", JSON.stringify(ledgersDB));
         updated = true;
@@ -1689,16 +1785,60 @@
       }
 
       if (Array.isArray(gBills) && gBills.length > 1) {
-        partyTransactionsDB = gBills.slice(1).filter(r => r && r[0]).map(r => ({
-          date: String(r[0] || ""),
-          type: String(r[1] || "Sale"),
-          vchNo: String(r[2] || ""),
-          party: String(r[3] || ""),
-          nar: `${r[1] || 'Bill'} No. ${r[2] || ''}`,
-          dr: r[1] === "Sale" ? (parseFloat(r[6]) || 0) : 0,
-          cr: r[1] === "Purchase" ? (parseFloat(r[6]) || 0) : 0,
-          items: safeJsonParse(r[7], [])
-        }));
+        const rebuiltTxns = [];
+        gBills.slice(1).filter(r => r && r[0]).forEach(r => {
+          const dStr = normalizeSheetDateStr(r[0]) || String(r[0] || "").split('T')[0];
+          const tType = String(r[1] || "Sale").trim();
+          const vNo = String(r[2] || "").trim();
+          const pRaw = String(r[3] || "").trim();
+          const grandAmt = parseFloat(r[6]) || parseFloat(r[4]) || 0;
+          const itemsArr = safeJsonParse(r[7], []);
+
+          if (tType === "Sale" || tType === "Purchase") {
+            rebuiltTxns.push({
+              date: dStr,
+              type: tType,
+              vchNo: vNo,
+              party: pRaw,
+              nar: `${tType} No. ${vNo}`,
+              dr: tType === "Sale" ? grandAmt : 0,
+              cr: tType === "Purchase" ? grandAmt : 0,
+              items: itemsArr
+            });
+          } else {
+            // Voucher entry (Payment / Receipt / Contra): pRaw may be "DrLedger -> CrLedger" or single party
+            const parts = pRaw.split('->').map(s => s.trim()).filter(Boolean);
+            const drParty = parts[0] || pRaw;
+            const crParty = parts[1] || '';
+            if (drParty) {
+              rebuiltTxns.push({
+                date: dStr,
+                type: tType,
+                vchNo: vNo,
+                party: drParty,
+                crParty: crParty,
+                nar: crParty ? `${tType} (${vNo}) To ${crParty}` : `${tType} (${vNo})`,
+                dr: grandAmt,
+                cr: 0,
+                items: []
+              });
+            }
+            if (crParty) {
+              rebuiltTxns.push({
+                date: dStr,
+                type: tType,
+                vchNo: vNo,
+                party: crParty,
+                drParty: drParty,
+                nar: `${tType} (${vNo}) By ${drParty}`,
+                dr: 0,
+                cr: grandAmt,
+                items: []
+              });
+            }
+          }
+        });
+        partyTransactionsDB = rebuiltTxns;
         localStorage.setItem("erp_party_txns", JSON.stringify(partyTransactionsDB));
         updated = true;
       }
@@ -1724,6 +1864,7 @@
       }
 
       applyFirmDetailsToUI();
+      await verifyLicenseFromGoogleSheet();
       renderFinancialYearOptions();
       spPopulatePartyDropdown();
       setCloudStatus("☁️ SHEET CONNECTED", "#047857");
@@ -1891,8 +2032,8 @@
     refreshDashboard();
 
     pushToGoogleSheet("Ledgers", "replaceAll", {
-      rows: [["Name", "Group", "Type", "Dr", "Cr", "Station", "Contact", "Address", "Licence", "GSTIN"],
-        ...ledgersDB.map(l => [l.name || "", l.group || "", l.type || "", l.dr || 0, l.cr || 0, l.station || "", l.contact || "", l.address || "", l.licence || "", l.gstin || ""])]
+      rows: [["Name", "Group", "Type", "Dr", "Cr", "Station", "Contact", "Address", "Licence", "GSTIN", "OpenDr", "OpenCr"],
+        ...ledgersDB.map(l => [l.name || "", l.group || "", l.type || "", l.dr || 0, l.cr || 0, l.station || "", l.contact || "", l.address || "", l.licence || "", l.gstin || "", l.openDr || 0, l.openCr || 0])]
     });
 
     pushToGoogleSheet("Inventory", "replaceAll", {
@@ -1932,7 +2073,7 @@
     currentActiveScreen = screen;
     hideAllPopups();
     setSidebarMenuVisible(screen === 'dash');
-    ['screenDash', 'screenGateway', 'screenBilling', 'screenSmartPurchase', 'screenVoucher', 'screenReports', 'screenLedger', 'screenGst1', 'screenImport', 'screenItemRegister', 'screenB2CS'].forEach(id => {
+    ['screenDash', 'screenGateway', 'screenBilling', 'screenSmartPurchase', 'screenVoucher', 'screenReports', 'screenLedger', 'screenGst1', 'screenImport', 'screenItemRegister', 'screenB2CS', 'screenFirmMaster'].forEach(id => {
       const el = document.getElementById(id); if (el) el.style.display = 'none';
     });
 
@@ -3880,6 +4021,7 @@
       smartBtn.innerText = isPur ? '📄 PDF / Image / Photo Purchase' : '📄 PDF / Photo / JPG Sale Bill';
     }
     document.getElementById('btnSaleModify').style.display = 'inline-block';
+    if (document.getElementById('btnSaleDelete')) document.getElementById('btnSaleDelete').style.display = 'inline-block';
     document.getElementById('salePrintControls').style.display = isPur ? 'none' : 'flex';
     document.getElementById('grpSaleType').style.display = isPur ? 'none' : 'flex';
     document.getElementById('grpInvNo').style.display = isPur ? 'none' : 'flex';
@@ -3891,6 +4033,115 @@
     if (!isPur) { populateDoctorDropdown(); updateInvoiceNumberSequence(); }
     showScreen('billing');
     setTimeout(() => document.getElementById(isPur ? 'partyName' : 'docSaleType').focus(), 40);
+  }
+
+
+  function promptSaleDelete() {
+    const prefill = modifyingInvoiceNo || (activeBillType === 'Purchase' ? document.getElementById('purBillNo').value.trim() : document.getElementById('displayInvNo').value.trim());
+    const billNo = prompt(`Enter ${activeBillType} Bill Number to DELETE:`, prefill || '');
+    if (!billNo) return;
+    if (!confirm(`⚠️ Kya aap ${activeBillType} Bill '${billNo}' ko permanently DELETE karna chahte hain? Stock aur Ledger balance reverse ho jayega.`)) return;
+    const ok = deleteBillByNoAndType(billNo.trim(), activeBillType, false);
+    if (ok) {
+      alert(`🗑️ ${activeBillType} Bill '${billNo}' deleted & stock/ledger updated!`);
+      resetBillingForm();
+    } else {
+      alert(`Bill '${billNo}' nahi mila!`);
+    }
+  }
+
+  function deleteBillByNoAndType(billNo, bType, silent = false) {
+    const idx = partyTransactionsDB.findIndex(t => t.vchNo && t.vchNo.toLowerCase() === String(billNo).toLowerCase() && t.type === bType);
+    if (idx === -1) return false;
+    const oldBill = partyTransactionsDB[idx];
+    const oldGrand = bType === 'Sale' ? (Number(oldBill.dr) || 0) : (Number(oldBill.cr) || 0);
+    const oldTaxable = (oldBill.items && oldBill.items.length)
+      ? oldBill.items.reduce((s, r) => s + (Number(r.taxable) || 0), 0)
+      : oldGrand;
+
+    // Reverse stock
+    (oldBill.items || []).forEach(r => {
+      const it = inventoryDB.find(i => i.name === r.item);
+      if (it) {
+        const conv = it.convQty || 1;
+        const pcs = bType === 'Purchase' ? ((Number(r.qty) || 0) + (Number(r.free) || 0)) * conv : ((Number(r.qty) || 0) + (Number(r.free) || 0));
+        const b = (it.batches || []).find(bt => bt.batchNo === r.batch);
+        if (b) b.stock += (bType === 'Sale' ? pcs : -pcs);
+      }
+    });
+
+    // Reverse ledger balances
+    if (bType === 'Sale') {
+      postLedger(oldBill.party, -oldGrand, 'Dr');
+      postLedger('Sales Account', -oldTaxable, 'Cr');
+    } else {
+      postLedger('Purchase Account', -oldTaxable, 'Dr');
+      postLedger(oldBill.party, -oldGrand, 'Cr');
+    }
+
+    partyTransactionsDB.splice(idx, 1);
+    if (!silent) {
+      syncStorage();
+      syncAllBillsToGoogleSheet();
+    }
+    return true;
+  }
+
+  function deleteTransactionByVchNo(vchNo, silent = false) {
+    const matching = partyTransactionsDB.filter(t => String(t.vchNo || '').toLowerCase() === String(vchNo).toLowerCase());
+    if (!matching.length) return false;
+    const first = matching[0];
+    if (first.type === 'Sale' || first.type === 'Purchase') {
+      return deleteBillByNoAndType(vchNo, first.type, silent);
+    }
+    // Reverse voucher Dr/Cr legs
+    matching.forEach(leg => {
+      if ((Number(leg.dr) || 0) > 0) postLedger(leg.party, -(Number(leg.dr) || 0), 'Dr');
+      if ((Number(leg.cr) || 0) > 0) postLedger(leg.party, -(Number(leg.cr) || 0), 'Cr');
+    });
+    partyTransactionsDB = partyTransactionsDB.filter(t => String(t.vchNo || '').toLowerCase() !== String(vchNo).toLowerCase());
+    if (!silent) {
+      syncStorage();
+      syncAllBillsToGoogleSheet();
+    }
+    return true;
+  }
+
+  function modifyTransactionFromLedger(vchNo, txnType) {
+    if (txnType === 'Sale' || txnType === 'Purchase') {
+      const found = partyTransactionsDB.find(t => t.vchNo === vchNo && t.type === txnType);
+      if (!found) return;
+      openBilling(txnType);
+      modifyingInvoiceNo = found.vchNo;
+      if (txnType === 'Purchase') document.getElementById('purBillNo').value = found.vchNo;
+      else document.getElementById('displayInvNo').value = found.vchNo;
+      document.getElementById('docDate').value = String(found.date || '').split('T')[0];
+      document.getElementById('partyName').value = found.party;
+      activeBillRows = found.items ? JSON.parse(JSON.stringify(found.items)) : [];
+      renderBillGrid();
+      calcBillTotals();
+    } else {
+      const legs = partyTransactionsDB.filter(t => t.vchNo === vchNo && t.type === txnType);
+      if (!legs.length) return;
+      const drLeg = legs.find(x => (Number(x.dr) || 0) > 0) || legs[0];
+      const crLeg = legs.find(x => (Number(x.cr) || 0) > 0);
+      openVoucher(txnType);
+      modifyingVoucherNo = vchNo;
+      document.getElementById('accVchDate').value = String(drLeg.date || '').split('T')[0];
+      if (drLeg.party) document.getElementById('accDrLedger').value = drLeg.party;
+      if (crLeg && crLeg.party) document.getElementById('accCrLedger').value = crLeg.party;
+      else if (drLeg.crParty) document.getElementById('accCrLedger').value = drLeg.crParty;
+      document.getElementById('accAmount').value = (Number(drLeg.dr) || Number(drLeg.cr) || 0).toFixed(2);
+      document.getElementById('accNarration').value = drLeg.nar || '';
+    }
+  }
+
+  function deleteTransactionFromLedger(vchNo, txnType) {
+    if (!confirm(`⚠️ Kya aap ${txnType} (${vchNo}) ko DELETE karna chahte hain?`)) return;
+    if (deleteTransactionByVchNo(vchNo, false)) {
+      renderPartyLedger();
+      spShowToast(`${txnType} (${vchNo}) deleted!`, 'success');
+    }
   }
 
   function promptSaleModify() {
@@ -3912,22 +4163,73 @@
     document.getElementById('accDrLedger').innerHTML = opts; document.getElementById('accCrLedger').innerHTML = opts;
   }
 
+  let modifyingVoucherNo = null;
+
   function saveTallyVoucher() {
     const date = document.getElementById('accVchDate').value || new Date().toISOString().split('T')[0];
-    const dr = document.getElementById('accDrLedger').value, cr = document.getElementById('accCrLedger').value, amt = parseFloat(document.getElementById('accAmount').value) || 0;
-    const nar = document.getElementById('accNarration').value.trim() || `${activeVchType} entry`;
+    const dr = document.getElementById('accDrLedger').value;
+    const cr = document.getElementById('accCrLedger').value;
+    const amt = parseFloat(document.getElementById('accAmount').value) || 0;
+    const customNar = document.getElementById('accNarration').value.trim();
+    if (!dr || !cr) { alert('Debit aur Credit dono Ledger select karein!'); return; }
+    if (dr === cr) { alert('Debit aur Credit Ledger alag-alag hone chahiye!'); return; }
     if (amt <= 0) { alert('Amount valid honi chahiye!'); return; }
-    postLedger(dr, amt, 'Dr'); postLedger(cr, amt, 'Cr');
-    const vchNo = 'VCH-' + Math.floor(10000 + Math.random() * 90000);
-    partyTransactionsDB.push({ date, party: dr, type: activeVchType, vchNo, nar, dr: amt, cr: 0 });
+
+    // If modifying existing voucher, reverse old impact first
+    if (modifyingVoucherNo) {
+      deleteTransactionByVchNo(modifyingVoucherNo, true);
+    }
+
+    postLedger(dr, amt, 'Dr');
+    postLedger(cr, amt, 'Cr');
+    const vchNo = modifyingVoucherNo || ('VCH-' + Math.floor(10000 + Math.random() * 90000));
+    const drNar = customNar || `${activeVchType} (${vchNo}) -> ${cr}`;
+    const crNar = customNar || `${activeVchType} (${vchNo}) <- ${dr}`;
+
+    partyTransactionsDB.push({ date, party: dr, crParty: cr, type: activeVchType, vchNo, nar: drNar, dr: amt, cr: 0, items: [] });
+    partyTransactionsDB.push({ date, party: cr, drParty: dr, type: activeVchType, vchNo, nar: crNar, dr: 0, cr: amt, items: [] });
+
+    modifyingVoucherNo = null;
+    document.getElementById('accAmount').value = '0.00';
+    document.getElementById('accNarration').value = '';
     syncStorage();
-    pushToGoogleSheet("Bills", "appendRow", { row: [date, activeVchType, vchNo, `${dr} -> ${cr}`, amt, 0, amt, "[]"] });
-    alert(`${activeVchType} Voucher posted!`); showScreen('dash');
+    syncAllBillsToGoogleSheet();
+    alert(`✅ ${activeVchType} Voucher (${vchNo}) saved & synced!`);
+    showScreen('ledger');
+    const selLed = document.getElementById('selLedgerParty');
+    if (selLed && Array.from(selLed.options).some(o => o.value === dr)) {
+      selLed.value = dr;
+    }
+    renderPartyLedger();
+  }
+
+  function syncAllBillsToGoogleSheet() {
+    // Deduplicate vouchers (which have 2 legs Dr & Cr in partyTransactionsDB) when writing to Bills sheet
+    const seenVch = new Set();
+    const sheetRows = [["Date", "Type", "BillNo", "Party", "Taxable", "GST", "GrandTotal", "ItemsJSON"]];
+    (partyTransactionsDB || []).forEach(t => {
+      if (t.type === 'Sale' || t.type === 'Purchase') {
+        const amt = t.type === 'Sale' ? (Number(t.dr) || 0) : (Number(t.cr) || 0);
+        const taxable = (t.items && t.items.length) ? t.items.reduce((s, i) => s + (Number(i.taxable) || 0), 0) : amt;
+        const gst = (t.items && t.items.length) ? t.items.reduce((s, i) => s + (Number(i.gstAmt) || 0), 0) : 0;
+        sheetRows.push([t.date, t.type, t.vchNo, t.party, taxable, gst, amt, JSON.stringify(t.items || [])]);
+      } else {
+        const key = `${t.type}_${t.vchNo}`;
+        if (seenVch.has(key)) return;
+        seenVch.add(key);
+        const drLeg = partyTransactionsDB.find(x => x.vchNo === t.vchNo && x.type === t.type && (Number(x.dr) || 0) > 0) || t;
+        const crLeg = partyTransactionsDB.find(x => x.vchNo === t.vchNo && x.type === t.type && (Number(x.cr) || 0) > 0);
+        const amt = Number(drLeg.dr) || Number(drLeg.cr) || 0;
+        const pairLabel = crLeg ? `${drLeg.party} -> ${crLeg.party}` : drLeg.party;
+        sheetRows.push([drLeg.date, drLeg.type, drLeg.vchNo, pairLabel, amt, 0, amt, "[]"]);
+      }
+    });
+    pushToGoogleSheet("Bills", "replaceAll", { rows: sheetRows });
   }
 
   function initializePartyLedgerScreen() {
     const select = document.getElementById('selLedgerParty'); if (!select) return;
-    const parties = ledgersDB.filter(l => /sundry/i.test(l.group || ''));
+    const parties = ledgersDB.length ? ledgersDB : [];
     select.innerHTML = parties.length ? parties.map(p => `<option value="${p.name}">${p.name} (${p.group})</option>`).join('') : `<option value="">No party records</option>`;
     if (!document.getElementById('ledgerFromDate').value) document.getElementById('ledgerFromDate').value = '2026-04-01';
     if (!document.getElementById('ledgerToDate').value) document.getElementById('ledgerToDate').value = new Date().toISOString().split('T')[0];
@@ -3936,8 +4238,8 @@
 
   function renderPartyLedger() {
     const partyName = document.getElementById('selLedgerParty').value;
-    const key = String(partyName || '').toLowerCase();
-    const party = ledgersDB.find(l => String(l.name || '').toLowerCase() === key) || { name: partyName };
+    const key = String(partyName || '').trim().toLowerCase();
+    const party = ledgersDB.find(l => String(l.name || '').trim().toLowerCase() === key) || { name: partyName };
     const from = document.getElementById('ledgerFromDate').value, to = document.getElementById('ledgerToDate').value;
     document.getElementById('lblLedgerTitle').textContent = party.name || '-';
     document.getElementById('lblPeriodRange').textContent = `${from} to ${to}`;
@@ -3945,14 +4247,42 @@
     document.getElementById('lblLedgerMobile').textContent = party.contact || '-';
     const tbody = document.getElementById('ledgerTableBody'); tbody.innerHTML = '';
 
-    const all = partyTransactionsDB.filter(t => String(t.party || '').toLowerCase() === key).sort((a, b) => a.date.localeCompare(b.date));
-    let bal = ((Number(party.dr) || 0) - (Number(party.cr) || 0)) - all.reduce((s, t) => s + (Number(t.dr) || 0) - (Number(t.cr) || 0), 0);
-    all.filter(t => !from || t.date < from).forEach(t => { bal += (Number(t.dr) || 0) - (Number(t.cr) || 0); });
+    const all = partyTransactionsDB
+      .filter(t => String(t.party || '').trim().toLowerCase() === key)
+      .sort((a, b) => String(a.date || '').split('T')[0].localeCompare(String(b.date || '').split('T')[0]));
 
-    tbody.innerHTML += `<tr style="font-weight:bold; background:#f8fafc;"><td>${from}</td><td>Opening</td><td>Opening Balance B/F</td><td class="num">${bal > 0 ? formatIndianMoney(bal) : ''}</td><td class="num">${bal < 0 ? formatIndianMoney(Math.abs(bal)) : ''}</td><td class="num">${formatIndianMoney(Math.abs(bal))} ${bal >= 0 ? 'Dr' : 'Cr'}</td></tr>`;
-    all.filter(t => (!from || t.date >= from) && (!to || t.date <= to)).forEach(t => {
+    // Only use explicit Opening Balance stored in party master (openDr / openCr), default 0
+    let bal = (Number(party.openDr) || 0) - (Number(party.openCr) || 0);
+    all.filter(t => {
+      const dClean = String(t.date || '').split('T')[0];
+      return from && dClean && dClean < from;
+    }).forEach(t => {
       bal += (Number(t.dr) || 0) - (Number(t.cr) || 0);
-      tbody.innerHTML += `<tr><td>${t.date}</td><td>${t.type}</td><td>${t.nar || t.vchNo}</td><td class="num">${t.dr ? formatIndianMoney(t.dr) : ''}</td><td class="num">${t.cr ? formatIndianMoney(t.cr) : ''}</td><td class="num">${formatIndianMoney(Math.abs(bal))} ${bal >= 0 ? 'Dr' : 'Cr'}</td></tr>`;
+    });
+
+    if (Math.abs(bal) > 0.005) {
+      tbody.innerHTML += `<tr style="font-weight:bold; background:#f8fafc;"><td>${from}</td><td>Opening</td><td>Opening Balance B/F</td><td class="num">${bal > 0 ? formatIndianMoney(bal) : ''}</td><td class="num">${bal < 0 ? formatIndianMoney(Math.abs(bal)) : ''}</td><td class="num">${formatIndianMoney(Math.abs(bal))} ${bal >= 0 ? 'Dr' : 'Cr'}</td><td></td></tr>`;
+    }
+    all.filter(t => {
+      const dClean = String(t.date || '').split('T')[0];
+      return (!from || dClean >= from) && (!to || dClean <= to);
+    }).forEach(t => {
+      const dClean = String(t.date || '').split('T')[0];
+      bal += (Number(t.dr) || 0) - (Number(t.cr) || 0);
+      const safeVch = spEscapeHtml(t.vchNo || '');
+      const safeType = spEscapeHtml(t.type || '');
+      tbody.innerHTML += `<tr data-vch="${safeVch}">
+        <td>${dClean}</td>
+        <td><strong>${safeType}</strong></td>
+        <td>${spEscapeHtml(t.nar || t.vchNo)}</td>
+        <td class="num">${t.dr ? formatIndianMoney(t.dr) : ''}</td>
+        <td class="num">${t.cr ? formatIndianMoney(t.cr) : ''}</td>
+        <td class="num"><strong>${formatIndianMoney(Math.abs(bal))} ${bal >= 0 ? 'Dr' : 'Cr'}</strong></td>
+        <td style="text-align:center; white-space:nowrap;">
+          <button type="button" class="btn-grid-action btn-grid-edit" onclick="modifyTransactionFromLedger('${safeVch}', '${safeType}')">Modify</button>
+          <button type="button" class="btn-grid-action btn-grid-del" onclick="deleteTransactionFromLedger('${safeVch}', '${safeType}')">Delete</button>
+        </td>
+      </tr>`;
     });
   }
 
@@ -3973,21 +4303,67 @@
   function renderItemRegister() {
     const itemName = document.getElementById('selRegItem').value;
     const tbody = document.getElementById('itemRegTableBody'); tbody.innerHTML = ''; if (!itemName) return;
+    const fromDate = document.getElementById('regFromDate') ? document.getElementById('regFromDate').value : '';
+    const toDate = document.getElementById('regToDate') ? document.getElementById('regToDate').value : '';
     const itemObj = inventoryDB.find(i => i.name.toLowerCase() === itemName.toLowerCase());
     const conv = (itemObj && parseFloat(itemObj.convQty)) || 1;
-    let bal = 0;
-    tbody.innerHTML += `<tr style="background:#f1f5f9; font-weight:bold;"><td>-</td><td>-</td><td>OPENING STOCK B/F (${itemName})</td><td class="num">-</td><td class="num">-</td><td class="num">0 Pcs</td></tr>`;
-    partyTransactionsDB.filter(t => t.items && t.items.some(i => i.item.toLowerCase() === itemName.toLowerCase())).forEach(t => {
+
+    const itemTxns = partyTransactionsDB
+      .filter(t => t.items && t.items.some(i => i.item.toLowerCase() === itemName.toLowerCase()))
+      .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+    const currentStockPcs = itemObj && Array.isArray(itemObj.batches)
+      ? itemObj.batches.reduce((s, b) => s + (parseFloat(b.stock) || 0), 0)
+      : 0;
+
+    const totalNetTxnPcs = itemTxns.reduce((net, t) => {
+      const isPur = t.type === 'Purchase';
+      const qtyPcs = t.items.reduce((s, i) => i.item.toLowerCase() === itemName.toLowerCase() ? s + ((parseFloat(i.qty) || 0) + (parseFloat(i.free) || 0)) * (isPur ? conv : 1) : s, 0);
+      return net + (isPur ? qtyPcs : -qtyPcs);
+    }, 0);
+
+    // Master Opening Stock in DB (only if explicitly set in database, default 0)
+    let bal = (itemObj && itemObj.openingStock !== undefined)
+      ? (parseFloat(itemObj.openingStock) || 0)
+      : 0;
+
+    itemTxns.filter(t => fromDate && String(t.date || '').split('T')[0] < fromDate).forEach(t => {
       const isPur = t.type === 'Purchase';
       const qtyPcs = t.items.reduce((s, i) => i.item.toLowerCase() === itemName.toLowerCase() ? s + ((parseFloat(i.qty) || 0) + (parseFloat(i.free) || 0)) * (isPur ? conv : 1) : s, 0);
       bal += isPur ? qtyPcs : -qtyPcs;
-      tbody.innerHTML += `<tr><td><strong>${t.vchNo}</strong></td><td>${t.date}</td><td>${t.party} (${t.type})</td><td class="num">${isPur ? qtyPcs : '-'}</td><td class="num">${!isPur ? qtyPcs : '-'}</td><td class="num"><strong>${bal} Pcs</strong></td></tr>`;
+    });
+
+    if (Math.abs(bal) > 0.0001) {
+      tbody.innerHTML += `<tr style="background:#f1f5f9; font-weight:bold;"><td>-</td><td>${fromDate || '-'}</td><td>OPENING STOCK B/F (${itemName})</td><td class="num">${bal > 0 ? bal : '-'}</td><td class="num">${bal < 0 ? Math.abs(bal) : '-'}</td><td class="num">${bal} Pcs</td><td></td></tr>`;
+    }
+
+    itemTxns.filter(t => {
+      const dClean = String(t.date || '').split('T')[0];
+      return (!fromDate || dClean >= fromDate) && (!toDate || dClean <= toDate);
+    }).forEach(t => {
+      const isPur = t.type === 'Purchase';
+      const qtyPcs = t.items.reduce((s, i) => i.item.toLowerCase() === itemName.toLowerCase() ? s + ((parseFloat(i.qty) || 0) + (parseFloat(i.free) || 0)) * (isPur ? conv : 1) : s, 0);
+      bal += isPur ? qtyPcs : -qtyPcs;
+      const safeVch = spEscapeHtml(t.vchNo || '');
+      const safeType = spEscapeHtml(t.type || '');
+      tbody.innerHTML += `<tr>
+        <td><strong>${safeVch}</strong></td>
+        <td>${String(t.date || '').split('T')[0]}</td>
+        <td>${spEscapeHtml(t.party)} (${safeType})</td>
+        <td class="num">${isPur ? qtyPcs : '-'}</td>
+        <td class="num">${!isPur ? qtyPcs : '-'}</td>
+        <td class="num"><strong>${bal} Pcs</strong></td>
+        <td style="text-align:center; white-space:nowrap;">
+          <button type="button" class="btn-grid-action btn-grid-edit" onclick="modifyTransactionFromLedger('${safeVch}', '${safeType}')">Edit</button>
+          <button type="button" class="btn-grid-action btn-grid-del" onclick="deleteItemRegisterBill('${safeVch}', '${safeType}')">Delete</button>
+        </td>
+      </tr>`;
     });
   }
 
   /* PARTY & ITEM SEARCH POPUPS (NO POPUP WHEN SALE TYPE IS RETAIL / B2CS) */
   let filteredParties = [], partySearchIdx = 0;
-  document.getElementById('partyName').addEventListener('input', function() {
+  function openFilteredPartyPopup(rawVal) {
     const saleTypeEl = document.getElementById('docSaleType');
     const isB2C = activeBillType === 'Sale' && saleTypeEl && saleTypeEl.value === 'Retail';
     if (isB2C) {
@@ -3995,11 +4371,18 @@
       showPartyDatabaseDetails(null);
       return;
     }
-
-    const q = this.value.trim().replace(/^%+/, '').toLowerCase();
+    const q = String(rawVal || '').trim().replace(/^%+/, '').toLowerCase();
     partySearchIdx = 0;
-    filteredParties = ledgersDB.filter(l => /sundry/i.test(l.group || '') && (!q || l.name.toLowerCase().includes(q)));
+    filteredParties = ledgersDB
+      .filter(l => /sundry/i.test(l.group || '') && (!q || String(l.name || '').toLowerCase().includes(q)))
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
     renderPartySearchPopup();
+  }
+  document.getElementById('partyName').addEventListener('input', function() {
+    openFilteredPartyPopup(this.value);
+  });
+  document.getElementById('partyName').addEventListener('focus', function() {
+    openFilteredPartyPopup(this.value);
   });
 
   function renderPartySearchPopup() {
@@ -4036,13 +4419,19 @@
   }
 
   let filteredItems = [], itemSearchIdx = 0;
-  document.getElementById('entryItem').addEventListener('input', function() {
-    const raw = this.value.trim();
-    if (!raw) { document.getElementById('searchPopup').style.display = 'none'; return; }
-    const q = raw.replace(/^%+/, '').toLowerCase();
+  function openFilteredItemPopup(rawVal) {
+    const q = String(rawVal || '').trim().replace(/^%+/, '').toLowerCase();
     itemSearchIdx = 0;
-    filteredItems = inventoryDB.filter(it => !q || it.name.toLowerCase().includes(q));
+    filteredItems = inventoryDB
+      .filter(it => !q || String(it.name || '').toLowerCase().includes(q))
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }));
     renderItemSearchPopup();
+  }
+  document.getElementById('entryItem').addEventListener('input', function() {
+    openFilteredItemPopup(this.value);
+  });
+  document.getElementById('entryItem').addEventListener('focus', function() {
+    openFilteredItemPopup(this.value);
   });
 
   function renderItemSearchPopup() {
@@ -4227,6 +4616,11 @@
       const gstTotal = parseFloat(document.getElementById('totalGst').value) || 0;
       const rowsSnap = JSON.parse(JSON.stringify(activeBillRows));
 
+      // If modifying an existing bill, reverse its previous stock & ledger entries first
+      if (modifyingInvoiceNo) {
+        deleteBillByNoAndType(modifyingInvoiceNo, activeBillType, true);
+      }
+
       activeBillRows.forEach(r => {
         const it = inventoryDB.find(i => i.name === r.item);
         if (it) {
@@ -4242,8 +4636,9 @@
       else { postLedger('Purchase Account', subTaxable, 'Dr'); postLedger(party, grand, 'Cr'); }
 
       partyTransactionsDB.push({ date: invDate, party, type: activeBillType, vchNo: invNo, nar: `${activeBillType} Bill`, dr: activeBillType === 'Sale' ? grand : 0, cr: activeBillType === 'Purchase' ? grand : 0, items: rowsSnap });
+      modifyingInvoiceNo = null;
       syncStorage();
-      pushToGoogleSheet("Bills", "appendRow", { row: [invDate, activeBillType, invNo, party, subTaxable, gstTotal, grand, JSON.stringify(rowsSnap)] });
+      syncAllBillsToGoogleSheet();
       alert(`✅ ${activeBillType} Bill '${invNo}' Saved!`);
       resetBillingForm(); showScreen('dash');
     } finally { _isSavingBill = false; }
@@ -4276,7 +4671,7 @@
     const name = document.getElementById('pm_name').value.trim(), group = document.getElementById('pm_group').value;
     const bal = parseFloat(document.getElementById('pm_balance').value) || 0, bType = document.getElementById('pm_balType').value;
     if (!name) return;
-    ledgersDB.push({ name, group, type: bType === 'Cr' ? 'Liability' : 'Asset', dr: bType === 'Dr' ? bal : 0, cr: bType === 'Cr' ? bal : 0, station: document.getElementById('pm_station').value, contact: document.getElementById('pm_contact').value, address: document.getElementById('pm_address').value, licence: document.getElementById('pm_licence').value, gstin: document.getElementById('pm_gstin').value.toUpperCase() });
+    ledgersDB.push({ name, group, type: bType === 'Cr' ? 'Liability' : 'Asset', openDr: bType === 'Dr' ? bal : 0, openCr: bType === 'Cr' ? bal : 0, dr: bType === 'Dr' ? bal : 0, cr: bType === 'Cr' ? bal : 0, station: document.getElementById('pm_station').value, contact: document.getElementById('pm_contact').value, address: document.getElementById('pm_address').value, licence: document.getElementById('pm_licence').value, gstin: document.getElementById('pm_gstin').value.toUpperCase() });
     syncStorage();
     spPopulatePartyDropdown(name);
     closePartyModal();
@@ -5032,6 +5427,759 @@
     spShowToast(`${ssParsedRows.length} item(s) Sale Bill mein auto Batch & Expiry ke saath add ho gaye!`, 'success');
   }
 
+
+  /* =========================================================================
+     GOOGLE SHEET LICENSE: AUTO 7-DAY TRIAL/DEMO + MANUAL LIMIT SET ON GOOGLE SHEET
+     ========================================================================= */
+  let erpLicenseState = JSON.parse(localStorage.getItem('dhruva_sheet_license_cache') || 'null') || null;
+  const ONE_YEAR_ACTIVATION_KEY = 'DHRUVA-1YR-2026';
+
+  function addDaysToIso(isoDateStr, daysToAdd) {
+    const base = isoDateStr ? new Date(isoDateStr + 'T00:00:00') : new Date();
+    base.setDate(base.getDate() + (parseInt(daysToAdd, 10) || 0));
+    return base.toISOString().split('T')[0];
+  }
+
+  function normalizeSheetDateStr(val) {
+    const s = String(val || '').trim();
+    if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    const parsed = new Date(s);
+    return isNaN(parsed.getTime()) ? '' : parsed.toISOString().split('T')[0];
+  }
+
+  function parseLicenseRows(rows) {
+    if (!Array.isArray(rows) || rows.length < 2) return [];
+    const headers = (rows[0] || []).map(h => String(h || '').trim().toLowerCase());
+    const findCol = (patterns, fb) => {
+      const idx = headers.findIndex(h => patterns.some(p => h.includes(p)));
+      return idx >= 0 ? idx : fb;
+    };
+    const firmIdx = findCol(['firm', 'store', 'name'], 0);
+    const planIdx = findCol(['plan', 'type'], 1);
+    const startIdx = findCol(['start'], 2);
+    const limitIdx = findCol(['limit', 'days', 'day'], 3);
+    const expIdx = findCol(['exp', 'end', 'valid'], 4);
+    const statusIdx = findCol(['status'], 5);
+
+    return rows.slice(1).map(r => {
+      const firmName = String((r && r[firmIdx]) || '').trim();
+      const planType = String((r && r[planIdx]) || 'DEMO').trim().toUpperCase();
+      const startDate = normalizeSheetDateStr(r && r[startIdx]) || new Date().toISOString().split('T')[0];
+      const rawLimit = parseInt(String((r && r[limitIdx]) || '').trim(), 10);
+      let expiryDate = normalizeSheetDateStr(r && r[expIdx]);
+
+      // If admin manually set Limit_Days in Google Sheet (e.g. 7, 30, 365), compute Expiry_Date from Start_Date + Limit_Days if Expiry_Date is blank or mismatched with manual Limit_Days
+      const limitDays = !isNaN(rawLimit) && rawLimit > 0 ? rawLimit : (planType === '1YEAR' ? 365 : 7);
+      if (!expiryDate) {
+        expiryDate = addDaysToIso(startDate, limitDays);
+      } else if (!isNaN(rawLimit) && rawLimit > 0) {
+        // Respect manual Limit_Days if admin updated Limit_Days column on Google Sheet
+        const calcExp = addDaysToIso(startDate, rawLimit);
+        expiryDate = calcExp;
+      }
+
+      const status = String((r && r[statusIdx]) || 'ACTIVE').trim().toUpperCase();
+      return { firmName, planType, startDate, limitDays, expiryDate, status };
+    }).filter(x => x.firmName || x.expiryDate);
+  }
+
+  async function saveLicenseListToGoogleSheet(licList) {
+    await pushToGoogleSheet('License', 'replaceAll', {
+      rows: [
+        ['Firm_Name', 'Plan_Type', 'Start_Date', 'Limit_Days', 'Expiry_Date', 'Status'],
+        ...licList.map(x => [
+          x.firmName,
+          x.planType,
+          x.startDate,
+          x.limitDays || 7,
+          x.expiryDate,
+          x.status || 'ACTIVE'
+        ])
+      ]
+    });
+  }
+
+  async function verifyLicenseFromGoogleSheet() {
+    const todayStr = new Date().toISOString().split('T')[0];
+    const currentFirm = ((firmDetailsDB && firmDetailsDB.name) || 'DEFAULT_STORE').trim();
+
+    let gLicenseRows = await pullFromGoogleSheet('License');
+    let parsedLicenses = parseLicenseRows(gLicenseRows);
+
+    let matched = parsedLicenses.find(l => l.firmName.toLowerCase() === currentFirm.toLowerCase())
+      || (parsedLicenses.length === 1 ? parsedLicenses[0] : null);
+
+    // First-time user: automatically set 7-Day Trial/Demo in Google Sheet 'License' tab
+    if (Array.isArray(gLicenseRows) && !matched) {
+      const demoDays = 7;
+      matched = {
+        firmName: currentFirm,
+        planType: 'DEMO',
+        startDate: todayStr,
+        limitDays: demoDays,
+        expiryDate: addDaysToIso(todayStr, demoDays),
+        status: 'ACTIVE'
+      };
+      parsedLicenses.push(matched);
+      await saveLicenseListToGoogleSheet(parsedLicenses);
+    }
+
+    if (!matched && erpLicenseState) {
+      matched = erpLicenseState;
+    }
+
+    if (!matched) {
+      matched = {
+        firmName: currentFirm,
+        planType: 'DEMO',
+        startDate: todayStr,
+        limitDays: 7,
+        expiryDate: addDaysToIso(todayStr, 7),
+        status: 'ACTIVE'
+      };
+    }
+
+    erpLicenseState = matched;
+    localStorage.setItem('dhruva_sheet_license_cache', JSON.stringify(erpLicenseState));
+    applyLicenseStatusUI(erpLicenseState);
+  }
+
+  async function setManualLicenseLimitOnSheet(customDays, customPlanLabel) {
+    const todayIso = new Date().toISOString().split('T')[0];
+    const currentFirm = ((erpLicenseState && erpLicenseState.firmName) || (firmDetailsDB && firmDetailsDB.name) || 'DEFAULT_STORE').trim();
+    const days = Math.max(1, parseInt(customDays, 10) || 365);
+    const planType = customPlanLabel || (days >= 365 ? '1YEAR' : (days === 7 ? 'DEMO' : 'MANUAL'));
+    const newExpiry = addDaysToIso(todayIso, days);
+
+    const gRows = await pullFromGoogleSheet('License');
+    const others = parseLicenseRows(gRows).filter(x => x.firmName.toLowerCase() !== currentFirm.toLowerCase());
+    const updatedLic = {
+      firmName: currentFirm,
+      planType,
+      startDate: todayIso,
+      limitDays: days,
+      expiryDate: newExpiry,
+      status: 'ACTIVE'
+    };
+    others.push(updatedLic);
+    await saveLicenseListToGoogleSheet(others);
+
+    erpLicenseState = updatedLic;
+    localStorage.setItem('dhruva_sheet_license_cache', JSON.stringify(erpLicenseState));
+    applyLicenseStatusUI(erpLicenseState);
+    return updatedLic;
+  }
+
+  function applyLicenseStatusUI(lic) {
+    if (!lic) return;
+    const todayStr = new Date().toISOString().split('T')[0];
+    const todayMs = new Date(todayStr + 'T00:00:00').getTime();
+    const expMs = new Date((lic.expiryDate || todayStr) + 'T00:00:00').getTime();
+    const daysLeft = Math.ceil((expMs - todayMs) / (1000 * 60 * 60 * 24));
+
+    const existingOverlay = document.getElementById('dhruvaLicenseLockOverlay');
+    if (existingOverlay) existingOverlay.remove();
+
+    const footerEl = document.getElementById('footerDbStatus');
+    if (footerEl) {
+      const dFmt = lic.expiryDate ? lic.expiryDate.split('-').reverse().join('-') : '-';
+      const planText = lic.planType === '1YEAR' ? '1-Year (365 Days)' : (lic.planType === 'DEMO' ? '7-Day Trial/Demo' : `Manual (${lic.limitDays} Days)`);
+      footerEl.innerText = `${planText} | Valid Upto: ${dFmt} (${Math.max(0, daysLeft)} Days Left)`;
+    }
+
+    if (lic.status === 'EXPIRED' || lic.status === 'BLOCKED' || daysLeft <= 0) {
+      const overlay = document.createElement('div');
+      overlay.id = 'dhruvaLicenseLockOverlay';
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(7,34,61,0.95);z-index:25000;display:flex;align-items:center;justify-content:center;padding:16px;';
+      overlay.innerHTML = `
+        <div style="background:#fff;max-width:460px;width:100%;border-radius:12px;padding:22px;box-shadow:0 16px 40px rgba(0,0,0,0.45);border:2px solid #dc2626;font-family:'Segoe UI',sans-serif;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span style="font-size:22px;">🔒</span>
+            <h3 style="margin:0;color:#b91c1c;font-size:16px;">${lic.planType === 'DEMO' ? '7-Day Trial / Demo Expired' : 'Subscription Limit Expired'}</h3>
+          </div>
+          <p style="margin:0 0 10px;color:#334155;font-size:12.5px;line-height:1.45;">
+            Firm: <strong>${spEscapeHtml(lic.firmName)}</strong><br>
+            Limit: <strong>${lic.limitDays || 7} Days</strong> | Expiry Date: <strong style="color:#b91c1c;">${lic.expiryDate ? lic.expiryDate.split('-').reverse().join('-') : '-'}</strong>
+          </p>
+          <p style="margin:0 0 8px;color:#475569;font-size:12px;">
+            <strong>1 Year (365 Days)</strong> activate karne ke liye key daalein, ya Google Sheet ke <code>License</code> tab mein <code>Limit_Days</code> / <code>Expiry_Date</code> manually set karein:
+          </p>
+          <input id="sheetLicenseKeyInput" type="text" placeholder="Enter License Key (DHRUVA-1YR-2026)"
+            style="width:100%;padding:8px 10px;border:1.5px solid #94a3b8;border-radius:6px;margin-bottom:8px;font-weight:700;">
+          <div style="display:flex;gap:6px;margin-bottom:10px;">
+            <input id="sheetManualDaysInput" type="number" min="1" value="365" placeholder="Manual Days (e.g. 365)"
+              style="width:140px;padding:7px 9px;border:1.5px solid #94a3b8;border-radius:6px;font-weight:700;">
+            <button id="btnSetManualSheetLimit" type="button"
+              style="flex:1;padding:8px;background:#0891b2;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">
+              ⚙️ Set Manual Limit on Sheet
+            </button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="btnActivateSheet1Year" type="button"
+              style="flex:1;padding:9px;background:#047857;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">
+              ✅ Activate 1 Year (365 Days)
+            </button>
+            <button id="btnRecheckSheetLicense" type="button"
+              style="padding:9px 12px;background:#1d4ed8;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">
+              🔄 Check Sheet
+            </button>
+          </div>
+          <div id="sheetLicenseMsg" style="margin-top:8px;font-size:12px;color:#dc2626;font-weight:700;"></div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      document.getElementById('btnRecheckSheetLicense').addEventListener('click', async () => {
+        const msgEl = document.getElementById('sheetLicenseMsg');
+        msgEl.style.color = '#0284c7';
+        msgEl.textContent = 'Google Sheet se manual limit check ho rahi hai...';
+        await verifyLicenseFromGoogleSheet();
+      });
+
+      document.getElementById('btnSetManualSheetLimit').addEventListener('click', async () => {
+        const keyVal = document.getElementById('sheetLicenseKeyInput').value.trim();
+        const manualDays = parseInt(document.getElementById('sheetManualDaysInput').value, 10) || 365;
+        const msgEl = document.getElementById('sheetLicenseMsg');
+        if (keyVal !== ONE_YEAR_ACTIVATION_KEY) {
+          msgEl.style.color = '#dc2626';
+          msgEl.textContent = '❌ Manual limit set karne ke liye pehle Admin Key daalein!';
+          return;
+        }
+        const updated = await setManualLicenseLimitOnSheet(manualDays, manualDays >= 365 ? '1YEAR' : 'MANUAL');
+        alert(`✅ Google Sheet par ${manualDays} din ki limit set ho gayi! Valid Upto: ${updated.expiryDate.split('-').reverse().join('-')}`);
+      });
+
+      document.getElementById('btnActivateSheet1Year').addEventListener('click', async () => {
+        const keyVal = document.getElementById('sheetLicenseKeyInput').value.trim();
+        const msgEl = document.getElementById('sheetLicenseMsg');
+        if (keyVal !== ONE_YEAR_ACTIVATION_KEY) {
+          msgEl.style.color = '#dc2626';
+          msgEl.textContent = '❌ Galat License Key!';
+          return;
+        }
+        const updated = await setManualLicenseLimitOnSheet(365, '1YEAR');
+        alert(`✅ 1 Saal (365 Days) ke liye Google Sheet par activate ho gaya! Valid Upto: ${updated.expiryDate.split('-').reverse().join('-')}`);
+      });
+    }
+  }
+
+
+  /* =========================================================================
+     MULTI-FIRM DETAILS, WEB API SWITCHER & START/END DATE ENFORCEMENT
+     ========================================================================= */
+  let firmsMasterDB = JSON.parse(localStorage.getItem('dhruva_firms_master_db') || '[]');
+  let activeWebApiUrl = localStorage.getItem('dhruva_active_web_api_url') || GOOGLE_SHEET_WEBAPP_URL;
+
+  function getActiveApiUrl() {
+    return (activeWebApiUrl || GOOGLE_SHEET_WEBAPP_URL || '').trim();
+  }
+
+  // Override pushToGoogleSheet & pullFromGoogleSheet to respect active firm's Web API URL
+  const _origPushSheet = pushToGoogleSheet;
+  pushToGoogleSheet = async function(sheetName, action, payloadData) {
+    const targetUrl = getActiveApiUrl();
+    if (!targetUrl) return;
+    setCloudStatus("⏳ SYNCING...", "#d97706");
+    try {
+      await fetch(targetUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ sheet: sheetName, action: action, ...payloadData })
+      });
+      setCloudStatus("☁️ SHEET SYNCED", "#047857");
+    } catch (err) {
+      setCloudStatus("⚠️ OFFLINE LOCAL", "#dc2626");
+    }
+  };
+
+  const _origPullSheet = pullFromGoogleSheet;
+  pullFromGoogleSheet = async function(sheetName) {
+    const targetUrl = getActiveApiUrl();
+    if (!targetUrl) return null;
+    try {
+      const res = await fetch(`${targetUrl}?sheet=${encodeURIComponent(sheetName)}`);
+      const json = await res.json();
+      return (json && json.status === "ok") ? json.data : null;
+    } catch (err) {
+      return null;
+    }
+  };
+
+  function openFirmMasterScreen() {
+    currentActiveScreen = 'firmMaster';
+    hideAllPopups();
+    setSidebarMenuVisible(false);
+    ['screenDash', 'screenGateway', 'screenBilling', 'screenSmartPurchase', 'screenVoucher', 'screenReports', 'screenLedger', 'screenGst1', 'screenImport', 'screenItemRegister', 'screenB2CS', 'screenFirmMaster'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.style.display = 'none';
+    });
+    const fmEl = document.getElementById('screenFirmMaster');
+    if (fmEl) fmEl.style.display = 'block';
+    setActiveSidebarBtn('navBtnFirmMaster');
+    const todayIso = new Date().toISOString().split('T')[0];
+    if (!document.getElementById('fm_startDate').value) document.getElementById('fm_startDate').value = todayIso;
+    if (!document.getElementById('fm_endDate').value) document.getElementById('fm_endDate').value = addDaysToIso(todayIso, 365);
+    if (!document.getElementById('fm_webApi').value) document.getElementById('fm_webApi').value = getActiveApiUrl();
+    populateFirmAppsScriptTextarea();
+    renderFirmsMasterTable();
+  }
+
+  function clearFirmForm() {
+    const todayIso = new Date().toISOString().split('T')[0];
+    ['fm_name', 'fm_gmail', 'fm_contact', 'fm_address', 'fm_licence', 'fm_gstin'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = '';
+    });
+    document.getElementById('fm_webApi').value = getActiveApiUrl();
+    document.getElementById('fm_status').value = 'ACTIVE';
+    document.getElementById('fm_startDate').value = todayIso;
+    document.getElementById('fm_endDate').value = addDaysToIso(todayIso, 365);
+  }
+
+  function toggleAppsScriptBox() {
+    const box = document.getElementById('fmAppsScriptBox');
+    if (!box) return;
+    populateFirmAppsScriptTextarea();
+    box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+  }
+
+  function populateFirmAppsScriptTextarea() {
+    const ta = document.getElementById('fmAppsScriptTextarea');
+    if (!ta) return;
+    ta.value = `function doGet(e) {
+  try {
+    const p = (e && e.parameter) ? e.parameter : {};
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheetName = String(p.sheet || "").trim();
+    const sh = sheetName ? ss.getSheetByName(sheetName) : ss.getSheets()[0];
+    const data = sh ? sh.getDataRange().getValues() : [];
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok", data: data })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.message })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : "{}");
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (body.action === "createFirmSheet") {
+      const f = body.firm || {};
+      const firmName = String(f.firmName || "").trim();
+      if (!firmName) throw new Error("Firm Name required");
+      const newSS = SpreadsheetApp.create(firmName + " - DHRUVA ERP");
+      const setupTab = (tName, headers) => {
+        let s = newSS.getSheetByName(tName) || newSS.insertSheet(tName);
+        s.clear(); s.appendRow(headers); return s;
+      };
+      setupTab("Firm_Details", ["Firm_Name", "Owner_Gmail", "Address", "Licence_No", "Contact_No", "GSTIN"]).appendRow([firmName, f.ownerGmail || "", f.address || "", f.licenceNo || "", f.contactNo || "", f.gstin || ""]);
+      setupTab("Ledgers", ["Name", "Group", "Type", "Dr", "Cr", "Station", "Contact", "Address", "Licence", "GSTIN"]);
+      setupTab("Inventory", ["Name", "Category", "Company", "Packing", "ConvQty", "Rack", "HSN", "GST", "PurRate", "BatchesJSON"]);
+      setupTab("Bills", ["Date", "Type", "BillNo", "Party", "Taxable", "GST", "GrandTotal", "ItemsJSON"]);
+
+      let masterTab = ss.getSheetByName("Firms_Master") || ss.insertSheet("Firms_Master");
+      if (masterTab.getLastRow() === 0) {
+        masterTab.appendRow(["Firm_Name", "Owner_Gmail", "Address", "Licence_No", "Contact_No", "GSTIN", "Web_App_URL", "Start_Date", "End_Date", "Status", "Sheet_URL"]);
+      }
+      masterTab.appendRow([firmName, f.ownerGmail || "", f.address || "", f.licenceNo || "", f.contactNo || "", f.gstin || "", f.webApiUrl || "", f.startDate || "", f.endDate || "", f.status || "ACTIVE", newSS.getUrl()]);
+      return ContentService.createTextOutput(JSON.stringify({ status: "ok", sheetUrl: newSS.getUrl() })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const sheetName = String(body.sheet || "Bills").trim();
+    let sh = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
+    if (body.action === "replaceAll" && Array.isArray(body.rows)) {
+      sh.clear();
+      if (body.rows.length > 0) sh.getRange(1, 1, body.rows.length, body.rows[0].length).setValues(body.rows);
+    } else if (body.action === "appendRow" && Array.isArray(body.row)) {
+      sh.appendRow(body.row);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.message })).setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+  }
+
+  function copyFirmAppsScriptCode() {
+    const ta = document.getElementById('fmAppsScriptTextarea');
+    if (!ta) return;
+    ta.select();
+    navigator.clipboard.writeText(ta.value).then(() => spShowToast('Apps Script code copied!', 'success')).catch(() => {
+      document.execCommand('copy');
+      spShowToast('Apps Script code copied!', 'success');
+    });
+  }
+
+  async function saveFirmAndCreateSheet() {
+    const firmName = document.getElementById('fm_name').value.trim();
+    if (!firmName) {
+      alert('Firm Name enter karein!');
+      document.getElementById('fm_name').focus();
+      return;
+    }
+
+    const firmRecord = {
+      firmName,
+      ownerGmail: document.getElementById('fm_gmail').value.trim(),
+      address: document.getElementById('fm_address').value.trim(),
+      licenceNo: document.getElementById('fm_licence').value.trim(),
+      contactNo: document.getElementById('fm_contact').value.trim(),
+      gstin: document.getElementById('fm_gstin').value.trim().toUpperCase(),
+      webApiUrl: document.getElementById('fm_webApi').value.trim() || getActiveApiUrl(),
+      startDate: document.getElementById('fm_startDate').value || new Date().toISOString().split('T')[0],
+      endDate: document.getElementById('fm_endDate').value || addDaysToIso(new Date().toISOString().split('T')[0], 365),
+      status: document.getElementById('fm_status').value || 'ACTIVE'
+    };
+
+    const existingIdx = firmsMasterDB.findIndex(f => f.firmName.toLowerCase() === firmName.toLowerCase());
+    if (existingIdx >= 0) firmsMasterDB[existingIdx] = firmRecord;
+    else firmsMasterDB.push(firmRecord);
+
+    localStorage.setItem('dhruva_firms_master_db', JSON.stringify(firmsMasterDB));
+
+    // Sync Firms_Master sheet on Google Sheet
+    await pushToGoogleSheet('Firms_Master', 'replaceAll', {
+      rows: [
+        ['Firm_Name', 'Owner_Gmail', 'Address', 'Licence_No', 'Contact_No', 'GSTIN', 'Web_App_URL', 'Start_Date', 'End_Date', 'Status'],
+        ...firmsMasterDB.map(x => [x.firmName, x.ownerGmail, x.address, x.licenceNo, x.contactNo, x.gstin, x.webApiUrl, x.startDate, x.endDate, x.status])
+      ]
+    });
+
+    // Trigger createFirmSheet action on Master Web API
+    const masterUrl = GOOGLE_SHEET_WEBAPP_URL;
+    if (masterUrl) {
+      try {
+        await fetch(masterUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'createFirmSheet', firm: firmRecord })
+        });
+      } catch (e) {}
+    }
+
+    renderFirmsMasterTable();
+    spShowToast(`Firm "${firmName}" saved & sheet creation request sent!`, 'success');
+  }
+
+  function applyFirmRowAsActiveApi(idx) {
+    const f = firmsMasterDB[idx];
+    if (!f) return;
+    if (f.webApiUrl) {
+      activeWebApiUrl = f.webApiUrl.trim();
+      localStorage.setItem('dhruva_active_web_api_url', activeWebApiUrl);
+    }
+    firmDetailsDB = {
+      name: f.firmName,
+      address: f.address,
+      dl: f.licenceNo,
+      mobile: f.contactNo,
+      gstin: f.gstin
+    };
+    localStorage.setItem('erp_firm_details', JSON.stringify(firmDetailsDB));
+    applyFirmDetailsToUI();
+    enforceStartEndDateFromMaster(f);
+    spShowToast(`Active Firm & Web API switched to "${f.firmName}"`, 'success');
+    loadERPFromGoogleSheet(false);
+  }
+
+  function enforceStartEndDateFromMaster(firmObj) {
+    if (!firmObj) return;
+    const todayStr = new Date().toISOString().split('T')[0];
+    const startStr = normalizeSheetDateStr(firmObj.startDate);
+    const endStr = normalizeSheetDateStr(firmObj.endDate);
+    const statusStr = String(firmObj.status || 'ACTIVE').toUpperCase();
+
+    const existing = document.getElementById('dhruvaDateRangeLockOverlay');
+    if (existing) existing.remove();
+
+    const isBlocked = statusStr === 'BLOCKED' || statusStr === 'EXPIRED';
+    const beforeStart = !!(startStr && todayStr < startStr);
+    const afterEnd = !!(endStr && todayStr > endStr);
+
+    if (isBlocked || beforeStart || afterEnd) {
+      const reason = isBlocked
+        ? 'Firm status BLOCKED/EXPIRED hai.'
+        : (beforeStart ? `Start Date (${startStr}) abhi shuru nahi hui hai.` : `End Date (${endStr}) samapt ho chuki hai.`);
+
+      const ov = document.createElement('div');
+      ov.id = 'dhruvaDateRangeLockOverlay';
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(7,34,61,0.95);z-index:26000;display:flex;align-items:center;justify-content:center;padding:16px;';
+      ov.innerHTML = `
+        <div style="background:#fff;max-width:440px;width:100%;border-radius:12px;padding:22px;border:2px solid #dc2626;font-family:'Segoe UI',sans-serif;">
+          <h3 style="margin:0 0 8px;color:#b91c1c;">🔒 Firm Validity Restricted</h3>
+          <p style="margin:0 0 10px;color:#334155;font-size:12.5px;line-height:1.45;">
+            Firm: <strong>${spEscapeHtml(firmObj.firmName)}</strong><br>
+            Reason: <strong style="color:#b91c1c;">${spEscapeHtml(reason)}</strong><br>
+            Start Date: <strong>${startStr || '-'}</strong> | End Date: <strong>${endStr || '-'}</strong>
+          </p>
+          <p style="margin:0 0 12px;color:#475569;font-size:12px;">
+            Google Sheet ke <code>Firms_Master</code> tab mein <code>Start_Date</code> / <code>End_Date</code> kam-zyada karke neeche refresh karein:
+          </p>
+          <div style="display:flex;gap:8px;">
+            <button type="button" onclick="loadFirmsFromMasterSheet(true)" style="flex:1;padding:9px;background:#047857;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">🔄 Recheck Sheet Dates</button>
+            <button type="button" onclick="openFirmMasterScreen(); document.getElementById('dhruvaDateRangeLockOverlay').remove();" style="padding:9px 12px;background:#1d4ed8;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">⚙️ Edit Firm</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(ov);
+    }
+  }
+
+  async function loadFirmsFromMasterSheet(showMsg = false) {
+    const rows = await _origPullSheet('Firms_Master');
+    if (Array.isArray(rows) && rows.length > 1) {
+      firmsMasterDB = rows.slice(1).filter(r => r && r[0]).map(r => ({
+        firmName: String(r[0] || '').trim(),
+        ownerGmail: String(r[1] || '').trim(),
+        address: String(r[2] || '').trim(),
+        licenceNo: String(r[3] || '').trim(),
+        contactNo: String(r[4] || '').trim(),
+        gstin: String(r[5] || '').trim(),
+        webApiUrl: String(r[6] || '').trim(),
+        startDate: normalizeSheetDateStr(r[7]),
+        endDate: normalizeSheetDateStr(r[8]),
+        status: String(r[9] || 'ACTIVE').trim().toUpperCase()
+      }));
+      localStorage.setItem('dhruva_firms_master_db', JSON.stringify(firmsMasterDB));
+      renderFirmsMasterTable();
+
+      const curName = ((firmDetailsDB && firmDetailsDB.name) || '').toLowerCase();
+      const curFirm = firmsMasterDB.find(x => x.firmName.toLowerCase() === curName);
+      if (curFirm) {
+        if (curFirm.webApiUrl) {
+          activeWebApiUrl = curFirm.webApiUrl;
+          localStorage.setItem('dhruva_active_web_api_url', activeWebApiUrl);
+        }
+        enforceStartEndDateFromMaster(curFirm);
+      }
+      if (showMsg) spShowToast(`${firmsMasterDB.length} firm(s) loaded from Firms_Master sheet!`, 'success');
+    } else if (showMsg) {
+      spShowToast('Firms_Master tab mein koi record nahi mila.', 'warning');
+    }
+  }
+
+  function editFirmRow(idx) {
+    const f = firmsMasterDB[idx];
+    if (!f) return;
+    document.getElementById('fm_name').value = f.firmName || '';
+    document.getElementById('fm_gmail').value = f.ownerGmail || '';
+    document.getElementById('fm_contact').value = f.contactNo || '';
+    document.getElementById('fm_address').value = f.address || '';
+    document.getElementById('fm_licence').value = f.licenceNo || '';
+    document.getElementById('fm_gstin').value = f.gstin || '';
+    document.getElementById('fm_webApi').value = f.webApiUrl || '';
+    document.getElementById('fm_startDate').value = f.startDate || '';
+    document.getElementById('fm_endDate').value = f.endDate || '';
+    document.getElementById('fm_status').value = f.status || 'ACTIVE';
+  }
+
+  function renderFirmsMasterTable() {
+    const tbody = document.getElementById('fmTableBody');
+    if (!tbody) return;
+    if (!firmsMasterDB.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:12px; color:#64748b;">No firms added yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = firmsMasterDB.map((f, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><strong>${spEscapeHtml(f.firmName)}</strong></td>
+        <td>${spEscapeHtml(f.ownerGmail || '-')}</td>
+        <td>${spEscapeHtml(f.startDate || '-')}</td>
+        <td>${spEscapeHtml(f.endDate || '-')}</td>
+        <td><strong>${spEscapeHtml(f.status || 'ACTIVE')}</strong></td>
+        <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${spEscapeHtml(f.webApiUrl || '')}">${spEscapeHtml(f.webApiUrl || '-')}</td>
+        <td style="text-align:center; white-space:nowrap;">
+          <button type="button" class="action-btn btn-green" style="padding:2px 7px; font-size:10px;" onclick="applyFirmRowAsActiveApi(${idx})">Use API</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+
+  function exportPartyLedgerExcel() {
+    if (typeof XLSX === 'undefined') {
+      alert('Excel library load ho rahi hai, kripya 2 second baad click karein.');
+      return;
+    }
+    const ledgerName = document.getElementById('lblLedgerTitle')?.textContent || 'Party_Ledger';
+    const periodText = document.getElementById('lblPeriodRange')?.textContent || '';
+    const rows = [];
+    rows.push(['Ledger:', ledgerName, 'Period:', periodText]);
+    rows.push([]);
+    rows.push(['Date', 'Type', 'Narration / Particulars', 'Debit', 'Credit', 'Balance']);
+
+    document.querySelectorAll('#ledgerTableBody tr').forEach(tr => {
+      const tds = Array.from(tr.querySelectorAll('td'));
+      if (tds.length >= 6) {
+        rows.push([
+          tds[0].textContent.trim(),
+          tds[1].textContent.trim(),
+          tds[2].textContent.trim(),
+          tds[3].textContent.trim(),
+          tds[4].textContent.trim(),
+          tds[5].textContent.trim()
+        ]);
+      }
+    });
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Party_Ledger');
+    const safeFile = ledgerName.replace(/[^A-Za-z0-9_-]/g, '_') || 'Party_Ledger';
+    XLSX.writeFile(wb, `${safeFile}_Ledger.xlsx`);
+  }
+
+  function exportPartyLedgerPDF() {
+    const ledgerName = document.getElementById('lblLedgerTitle')?.textContent || 'Party Ledger';
+    const periodText = document.getElementById('lblPeriodRange')?.textContent || '';
+    const addrText = document.getElementById('lblLedgerAddress')?.textContent || '-';
+    const mobText = document.getElementById('lblLedgerMobile')?.textContent || '-';
+
+    let tableRowsHtml = '';
+    document.querySelectorAll('#ledgerTableBody tr').forEach(tr => {
+      const tds = Array.from(tr.querySelectorAll('td'));
+      if (tds.length >= 6) {
+        tableRowsHtml += `
+          <tr>
+            <td>${spEscapeHtml(tds[0].textContent.trim())}</td>
+            <td>${spEscapeHtml(tds[1].textContent.trim())}</td>
+            <td>${spEscapeHtml(tds[2].textContent.trim())}</td>
+            <td style="text-align:right;">${spEscapeHtml(tds[3].textContent.trim())}</td>
+            <td style="text-align:right;">${spEscapeHtml(tds[4].textContent.trim())}</td>
+            <td style="text-align:right;"><strong>${spEscapeHtml(tds[5].textContent.trim())}</strong></td>
+          </tr>`;
+      }
+    });
+
+    const container = document.getElementById('printSheetContainer');
+    container.innerHTML = `
+      <div class="pf-a4">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #164ea8; padding-bottom:8px; margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0; color:#164ea8;">PARTY LEDGER STATEMENT</h2>
+            <div style="font-size:12px; margin-top:3px;"><strong>Ledger:</strong> ${spEscapeHtml(ledgerName)}</div>
+            <div style="font-size:11px; color:#334155;">Address: ${spEscapeHtml(addrText)} | Mob: ${spEscapeHtml(mobText)}</div>
+          </div>
+          <div style="text-align:right; font-size:11.5px;">
+            <strong>Period:</strong><br>${spEscapeHtml(periodText)}
+          </div>
+        </div>
+        <table class="pf-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Narration / Particulars</th>
+              <th style="text-align:right;">Debit</th>
+              <th style="text-align:right;">Credit</th>
+              <th style="text-align:right;">Balance</th>
+            </tr>
+          </thead>
+          <tbody>${tableRowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+    document.getElementById('printPreviewModal').style.display = 'flex';
+  }
+
+
+  function deleteItemRegisterBill(vchNo, txnType) {
+    if (!confirm(`⚠️ Kya aap ${txnType} Bill '${vchNo}' ko DELETE karna chahte hain? Stock aur Ledger reverse ho jayega.`)) return;
+    if (deleteTransactionByVchNo(vchNo, false)) {
+      renderItemRegister();
+      spShowToast(`${txnType} Bill '${vchNo}' deleted!`, 'success');
+    }
+  }
+
+  function exportItemRegisterExcel() {
+    if (typeof XLSX === 'undefined') {
+      alert('Excel library load ho rahi hai, kripya 2 second baad click karein.');
+      return;
+    }
+    const itemName = document.getElementById('selRegItem')?.value || 'Item_Register';
+    const fromDate = document.getElementById('regFromDate')?.value || '';
+    const toDate = document.getElementById('regToDate')?.value || '';
+    const rows = [
+      ['Item:', itemName, 'Period:', `${fromDate} to ${toDate}`],
+      [],
+      ['Bill No.', 'Date', 'Particulars', 'Receive', 'Issue', 'Balance']
+    ];
+
+    document.querySelectorAll('#itemRegTableBody tr').forEach(tr => {
+      const tds = Array.from(tr.querySelectorAll('td'));
+      if (tds.length >= 6) {
+        rows.push([
+          tds[0].textContent.trim(),
+          tds[1].textContent.trim(),
+          tds[2].textContent.trim(),
+          tds[3].textContent.trim(),
+          tds[4].textContent.trim(),
+          tds[5].textContent.trim()
+        ]);
+      }
+    });
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Stock_Register');
+    const safeFile = itemName.replace(/[^A-Za-z0-9_-]/g, '_') || 'Stock_Register';
+    XLSX.writeFile(wb, `${safeFile}_Stock_Register.xlsx`);
+  }
+
+  function exportItemRegisterPDF() {
+    const itemName = document.getElementById('selRegItem')?.value || 'Item Stock Register';
+    const fromDate = document.getElementById('regFromDate')?.value || '';
+    const toDate = document.getElementById('regToDate')?.value || '';
+
+    let tableRowsHtml = '';
+    document.querySelectorAll('#itemRegTableBody tr').forEach(tr => {
+      const tds = Array.from(tr.querySelectorAll('td'));
+      if (tds.length >= 6) {
+        tableRowsHtml += `
+          <tr>
+            <td><strong>${spEscapeHtml(tds[0].textContent.trim())}</strong></td>
+            <td>${spEscapeHtml(tds[1].textContent.trim())}</td>
+            <td>${spEscapeHtml(tds[2].textContent.trim())}</td>
+            <td style="text-align:right;">${spEscapeHtml(tds[3].textContent.trim())}</td>
+            <td style="text-align:right;">${spEscapeHtml(tds[4].textContent.trim())}</td>
+            <td style="text-align:right;"><strong>${spEscapeHtml(tds[5].textContent.trim())}</strong></td>
+          </tr>`;
+      }
+    });
+
+    const container = document.getElementById('printSheetContainer');
+    container.innerHTML = `
+      <div class="pf-a4">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #164ea8; padding-bottom:8px; margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0; color:#164ea8;">ITEM STOCK REGISTER</h2>
+            <div style="font-size:12px; margin-top:3px;"><strong>Item:</strong> ${spEscapeHtml(itemName)}</div>
+          </div>
+          <div style="text-align:right; font-size:11.5px;">
+            <strong>Period:</strong><br>${spEscapeHtml(fromDate)} to ${spEscapeHtml(toDate)}
+          </div>
+        </div>
+        <table class="pf-table">
+          <thead>
+            <tr>
+              <th>Bill No.</th>
+              <th>Date</th>
+              <th>Particulars</th>
+              <th style="text-align:right;">Receive</th>
+              <th style="text-align:right;">Issue</th>
+              <th style="text-align:right;">Balance</th>
+            </tr>
+          </thead>
+          <tbody>${tableRowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+    document.getElementById('printPreviewModal').style.display = 'flex';
+  }
+
   // Boot
   showScreen('dash');
   applyFirmDetailsToUI();
@@ -5040,6 +6188,7 @@
   document.getElementById('spPurchaseDate').value = new Date().toISOString().split('T')[0];
   spRenderPurchaseTable();
   refreshDashboard();
+  if (erpLicenseState) applyLicenseStatusUI(erpLicenseState);
   loadERPFromGoogleSheet(false);
 </script>
 </body>
